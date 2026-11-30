@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
+import { getHomeDictionary } from '@/i18n/home'
 import { getPageDictionary } from '@/i18n/pages'
 
 import { navLinks } from './Header'
@@ -13,6 +14,18 @@ export function Footer({ locale, t, email, social = [] }: { locale: Locale; t: D
   const s3 = getPageDictionary(locale).step3
   return (
     <footer className="site-footer">
+      {/* Appel à contribuer, sur la photo du fleuve (direction D) */}
+      <div className="container site-footer__cta">
+        <p className="site-footer__cta-text">{getHomeDictionary(locale).footerCta}</p>
+        <Link className="btn-pill" href={`/${locale}/participer`}>
+          {t.cta.interest}
+          <span className="btn-pill__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M3 11 11 3M5 3h6v6" />
+            </svg>
+          </span>
+        </Link>
+      </div>
       <div className="container site-footer__grid">
         <div className="site-footer__brand">
           <Image src="/brand/logo-h-blanc.png" alt="SCD-RDC" width={159} height={48} />

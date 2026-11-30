@@ -215,7 +215,7 @@ a.card:active { transform: none; box-shadow: 0 2px 8px rgba(10, 26, 43, 0.08); }
 .news a { font-family: var(--scd-font-title); font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--scd-ink); text-decoration: none; }
 
 /* Pied de page */
-.site-footer { background: var(--scd-navy); color: var(--scd-white); padding-block: 56px 28px; }
+.site-footer { background: var(--scd-navy); color: var(--scd-white); padding-block: clamp(56px, 8vw, 96px) 28px; }
 .site-footer a { color: var(--scd-white); text-decoration: none; }
 .site-footer a:hover { color: var(--scd-yellow); }
 .site-footer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
@@ -423,6 +423,194 @@ ul.cards { list-style: none; margin: 0; padding: 0; }
     }
   }
 }
+
+/* ===== Accueil, direction D « Immersif » (adoptée le 30 novembre 2026) ===== */
+
+/* Bouton en pilule avec pastille fléchée */
+.btn-pill {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding-inline: 26px 9px;
+  border-radius: 999px; background: var(--scd-white); color: var(--scd-ink); text-decoration: none;
+  font-family: var(--scd-font-title); font-weight: 700; font-size: 15px;
+  transition: background-color var(--scd-dur-fast) var(--scd-ease-out), transform var(--scd-dur-fast) var(--scd-ease-out);
+}
+.btn-pill:hover { background: #e6f7fd; color: var(--scd-ink); }
+.btn-pill:active { transform: scale(0.98); }
+.btn-pill__icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--scd-ink); color: var(--scd-white); }
+.btn-pill__icon--navy { background: var(--scd-navy); }
+.btn-pill__icon svg { transform: scaleX(var(--scd-dir)); transition: transform var(--scd-dur-fast) var(--scd-ease-out); }
+.btn-pill:hover .btn-pill__icon svg { transform: scaleX(var(--scd-dir)) translate(1px, -1px); }
+
+/* L'en-tête se pose sur la photo de l'accueil (navigateurs récents ; sinon il reste bleu au-dessus) */
+body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-index: 5; background: transparent; border-bottom-color: rgba(255, 255, 255, 0.18); }
+
+.hero-d {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column;
+  min-height: clamp(640px, 100svh, 960px); background: var(--scd-navy); color: var(--scd-white);
+}
+.hero-d__photo { z-index: -2; object-fit: cover; object-position: center 62%; }
+/* Voile bleu marine en haut pour la lisibilité du titre, la photo se dévoile vers le bas */
+.hero-d::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(1, 112, 191, 0.94) 0%, rgba(1, 112, 191, 0.8) 40%, rgba(1, 112, 191, 0.28) 72%, rgba(1, 112, 191, 0) 90%);
+}
+.hero-d :focus-visible { outline-color: var(--scd-yellow); }
+/* width: 100 % : dans la colonne flex, les marges automatiques du .container le rétréciraient sinon */
+.hero-d__main, .hero-d__foot { width: 100%; }
+.hero-d__main {
+  flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px;
+  padding-top: calc(96px + clamp(32px, 7vw, 96px));
+}
+.hero-d__title { margin: 0; max-width: 1060px; font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(36px, 5.4vw, 76px); line-height: 1.06; letter-spacing: -0.025em; }
+.hero-d__lead { margin: 0; max-width: 640px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; }
+.hero-d .countdown { align-self: center; }
+.hero-d__actions { justify-content: center; align-items: center; }
+.hero-d__secondary { color: var(--scd-white); padding-inline: 12px; }
+.hero-d__secondary:hover { color: var(--scd-white); text-decoration: underline; text-decoration-color: var(--scd-yellow); text-underline-offset: 6px; }
+.hero-d__foot { display: flex; flex-direction: column; gap: 10px; padding-block: 40px 20px; }
+.hero-d__infos { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.hero-d__infos > div { padding: 14px 20px; border-radius: 14px; background: rgba(10, 26, 43, 0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hero-d__infos dt { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.hero-d__infos dd { margin: 0; font-family: var(--scd-font-title); font-weight: 700; font-size: 17px; }
+.hero-d .muted { color: rgba(255, 255, 255, 0.88); font-weight: 500; font-size: 13px; }
+.hero-d__credit { align-self: flex-end; padding: 3px 10px; border-radius: 6px; background: rgba(10, 26, 43, 0.62); font-size: 12px; }
+:lang(ar) .hero-d__infos dt, :lang(zh) .hero-d__infos dt { letter-spacing: 0; }
+
+/* Accueil vivant (animations, direction D) :
+   - au chargement, chaque mot du titre monte de derrière un cache, puis le reste suit en cascade (≈ 1,1 s au total) ;
+   - au défilement, la photo glisse plus lentement que la page (parallaxe) et s'agrandit à peine.
+   La photo n'est jamais retardée (c'est elle que le navigateur mesure comme « plus grand élément »).
+   « Réduire les animations » ou navigateur ancien : tout est affiché immédiatement, rien ne bouge. */
+.hero-d__word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.hero-d__word > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-d__word > span { animation: scd-word-up 700ms var(--scd-ease-out) both; animation-delay: calc(80ms + var(--i) * 26ms); }
+  .hero-d__main > .eyebrow { animation: scd-fade-up 500ms var(--scd-ease-out) both; }
+  .hero-d__lead { animation: scd-fade-up 600ms var(--scd-ease-out) 520ms both; }
+  .hero-d .countdown { animation: scd-fade-up 600ms var(--scd-ease-out) 600ms both; }
+  .hero-d__actions { animation: scd-fade-up 600ms var(--scd-ease-out) 660ms both; }
+  .hero-d__infos > div { animation: scd-fade-up 600ms var(--scd-ease-out) both; animation-delay: calc(760ms + var(--n, 0) * 90ms); }
+  .hero-d__infos > div:nth-child(2) { --n: 1; }
+  .hero-d__infos > div:nth-child(3) { --n: 2; }
+  .hero-d__credit { animation: scd-fade-in 600ms var(--scd-ease-out) 1000ms both; }
+  @supports (animation-timeline: scroll()) {
+    .hero-d__photo { animation: scd-hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+  }
+}
+@keyframes scd-word-up { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes scd-hero-drift { to { transform: translateY(14%) scale(1.06); } }
+
+/* ODD : les icônes officielles entrent en vague, de gauche à droite, au rythme du défilement
+   (léger agrandissement + fondu ; l'icône elle-même n'est jamais modifiée). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sdgs > li {
+      animation: scd-sdg-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--c, 0) * 5%) entry calc(55% + var(--c, 0) * 5%);
+    }
+    .sdgs > li:focus-within { animation: none; }
+  }
+}
+@keyframes scd-sdg-in { from { opacity: 0; transform: translateY(24px) scale(0.86); } to { opacity: 1; transform: none; } }
+
+/* Mission : la phrase s'éclaire mot à mot au défilement */
+.mission { background: var(--scd-navy); color: var(--scd-white); }
+.mission__inner { max-width: 1100px; padding-block: clamp(96px, 14vw, 170px); text-align: center; }
+.mission__text { margin: 0; font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.28; letter-spacing: -0.01em; }
+.mission__break { display: block; height: 0.8em; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mission__text { view-timeline: --mission block; }
+    .mission__word {
+      color: rgba(255, 255, 255, 0.35);
+      animation: scd-mission-word linear both;
+      animation-timeline: --mission;
+      animation-range: cover calc(20% + var(--w) * 40%) cover calc(26% + var(--w) * 40%);
+    }
+  }
+}
+@keyframes scd-mission-word { to { color: var(--scd-white); } }
+
+/* Composantes : liste + panneau photo (grand écran), accordéon (petit écran) */
+.stack--lg { gap: clamp(28px, 4vw, 48px); }
+.h2--d { font-weight: 400; }
+.showcase { display: grid; gap: 40px; }
+.showcase__list { list-style: none; margin: 0; padding: 0; }
+.showcase__item { border-bottom: 1px solid var(--scd-line-strong); }
+.showcase__toggle {
+  appearance: none; background: none; border: 0; margin: 0; width: 100%; min-height: 56px; padding: 16px 0; cursor: pointer;
+  display: flex; align-items: baseline; gap: 16px; text-align: start; color: #5f6d79;
+  font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(22px, 2.3vw, 30px); letter-spacing: -0.01em;
+  transition: color var(--scd-dur-fast) var(--scd-ease-out);
+}
+.showcase__toggle:hover, .showcase__item[data-open] .showcase__toggle { color: var(--scd-ink); }
+.showcase__item[data-open] .showcase__toggle { font-weight: 600; }
+.showcase__num { flex: none; min-width: 2.2ch; font-size: 14px; font-weight: 700; color: var(--scd-navy); }
+.showcase__title { flex: 1; }
+.showcase__sign::before { content: '+'; font-weight: 400; color: var(--scd-navy); }
+.showcase__item[data-open] .showcase__sign::before { content: '−'; }
+.showcase__detail { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 20px; }
+.showcase__detail[hidden] { display: none; }
+.showcase__detail p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--scd-ink-muted); }
+.showcase__detail-img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
+.showcase__panel { display: none; }
+@media (min-width: 1000px) {
+  .showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 56px; align-items: start; }
+  .showcase__sign, .showcase__detail-img { display: none; }
+  .showcase__detail { padding-inline-start: calc(2.2ch + 16px); }
+  .showcase__panel { display: block; position: relative; min-height: 540px; border-radius: 20px; overflow: hidden; background: var(--scd-navy); }
+  /* La section reste fixe pendant qu'on la traverse : environ un demi-écran de défilement par composante */
+  .showcase-track { height: calc(600px + var(--count, 5) * 50vh); }
+  .showcase { position: sticky; top: max(24px, calc(50vh - 300px)); }
+}
+/* Scène en position absolue : next/image « fill » exige un parent relatif/absolu (le panneau est collant) */
+.showcase__stage { position: absolute; inset: 0; }
+.showcase__photo { object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms var(--scd-ease-in-out), transform 1200ms var(--scd-ease-out); }
+.showcase__photo[data-visible] { opacity: 1; transform: none; }
+.showcase__progress { position: absolute; top: 22px; inset-inline: 28px; display: flex; gap: 6px; }
+.showcase__progress span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.4); transition: background-color var(--scd-dur-base) var(--scd-ease-out); }
+.showcase__progress span[data-done] { background: var(--scd-white); }
+@media (prefers-reduced-motion: no-preference) {
+  .showcase__card { animation: scd-fade-up 450ms var(--scd-ease-out) both; }
+}
+.showcase__card {
+  position: absolute; inset-inline: 28px; bottom: 28px; display: flex; flex-direction: column; gap: 10px; padding: 24px 28px;
+  border-radius: 16px; border-top: 4px solid var(--scd-navy); background: var(--scd-white); box-shadow: 0 12px 40px rgba(10, 26, 43, 0.18);
+}
+.showcase__card-num { font-family: var(--scd-font-title); font-weight: 700; font-size: 13px; color: var(--scd-ink-muted); }
+.showcase__card-title { font-family: var(--scd-font-title); font-weight: 700; font-size: 26px; line-height: 1.2; }
+.showcase__card-text { font-size: 16px; line-height: 1.55; color: var(--scd-ink-muted); }
+
+/* Secteurs écrits en grand, séparés par des barres */
+.sectors-d { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
+.sectors-d > .stack { flex: 1.3 1 520px; min-width: 0; }
+.sectors-d h2.eyebrow { margin: 0; }
+.sectors-d__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(26px, 3.4vw, 48px); line-height: 1.3; letter-spacing: -0.02em; }
+.sectors-d__list li:not(:last-child)::after { content: '/'; padding-inline: 0.3em; color: #9aa6b1; }
+.sectors-d__list a { color: #5f6d79; text-decoration: none; transition: color var(--scd-dur-fast) var(--scd-ease-out); }
+.sectors-d__list a:hover, .sectors-d__list a:focus-visible { color: var(--scd-ink); text-decoration: underline; text-decoration-color: var(--scd-navy); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.sectors-d__photo { flex: 1 1 360px; position: relative; min-height: 360px; border-radius: 20px; overflow: hidden; }
+.sectors-d__photo img { object-fit: cover; }
+
+/* Bloc DATA sombre */
+.section--flush-top { padding-top: 0; }
+.data-d { display: flex; flex-wrap: wrap; gap: 56px; padding: clamp(28px, 5vw, 64px); border-radius: 24px; background: var(--scd-ink); color: var(--scd-white); }
+.data-d > .stack { flex: 1 1 400px; min-width: 0; gap: 22px; }
+.data-d :focus-visible { outline-color: var(--scd-yellow); }
+.data-d__eyebrow { color: var(--scd-sky); }
+.data-d__text { margin: 0; font-size: 18px; line-height: 1.6; color: #c9d3dc; }
+.data-d .btn-pill { align-self: flex-start; }
+.data-d__figures { flex: 1.2 1 440px; min-width: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
+.data-d__figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.data-d__figures dt { color: #c9d3dc; }
+.data-d__figures dd { margin: 0; font-family: var(--scd-font-title); font-weight: 300; font-size: clamp(44px, 5vw, 64px); line-height: 1; }
+.data-d__figures .data-d__word { font-weight: 700; font-size: 20px; line-height: 1.3; }
+@media (max-width: 480px) { .data-d__figures { gap: 24px 18px; } }
+
+/* Pied de page : appel à contribuer */
+.site-footer__cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+.site-footer__cta-text { margin: 0; max-width: 640px; font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(26px, 3vw, 40px); line-height: 1.18; letter-spacing: -0.02em; }
+.site-footer .btn-pill, .site-footer .btn-pill:hover { color: var(--scd-ink); }
 
 /* Texte réservé aux lecteurs d'écran */
 .visually-hidden {

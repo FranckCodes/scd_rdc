@@ -29,8 +29,8 @@ export function SdgSection({
         </div>
         <p className="text-muted">{labels.text}</p>
         <ul className="sdgs">
-          {SDGS.map((sdg) => (
-            <li key={sdg.id}>
+          {SDGS.map((sdg, i) => (
+            <li key={sdg.id} style={{ '--c': i % 9 } as React.CSSProperties}>
               <a href={dataUrl(locale, `/?odd=${sdg.id}#odd-titre`)} title={sdg[locale]}>
                 {/* Icône officielle (ONU), non modifiée */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}

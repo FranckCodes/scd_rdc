@@ -1,28 +1,36 @@
 import Image from 'next/image'
+import type React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import { Arrow } from '@/components/Arrow'
+import { ComponentsShowcase } from '@/components/ComponentsShowcase'
 import { Countdown } from '@/components/Countdown'
 import { CountUp } from '@/components/CountUp'
-import { FingerprintRings } from '@/components/FingerprintRings'
+import { MissionReveal } from '@/components/MissionReveal'
 import { notOrganiserWhere, Organisers } from '@/components/Organisers'
 import { SdgSection } from '@/components/SdgSection'
 import { VideoPlayer } from '@/components/VideoPlayer'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { getHomeDictionary } from '@/i18n/home'
 import { getPageDictionary } from '@/i18n/pages'
-import { componentKeys } from '@/i18n/sectors'
+import { componentKeys, sectorKeys, sectorLabel } from '@/i18n/sectors'
 import { dataUrl } from '@/lib/data-url'
 import { eventPhase } from '@/lib/event-time'
+import { segmentWords } from '@/lib/words'
 
-// Page d'accueil — direction C2 « Bleu institutionnel » (TDR §7).
+// Une photo de terrain par composante (illustration, non contractuelle)
+const componentImages = ['/images/masina.jpg', '/images/port.jpg', '/images/yambendu.jpg', '/images/yaligimba.jpg', '/images/masina.jpg']
+
+// Page d'accueil — direction D « Immersif » (adoptée le 30 novembre 2026), sur la charte et le TDR §7.
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
+  const h = getHomeDictionary(locale)
 
   const payload = await getPayload({ config })
   const [event, news, partners, offers] = await Promise.all([
@@ -84,72 +92,87 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      {/* ACCROCHE */}
-      <section className="hero">
-        <FingerprintRings id="hero-rings" className="hero__rings" />
-        <div className="container hero__grid">
-          <div className="hero__text">
-            <span className="eyebrow eyebrow--light">
-              {t.hero.eyebrow} · {event.city} · {event.dates}
-            </span>
-            <h1 className="display">
-              {t.hero.titleLight}
-              <strong>{t.hero.titleBold}</strong>
-            </h1>
-            <p className="hero__signature">{t.footer.tagline}</p>
-            <p className="lead">
-              <strong className="lead__strong">{t.hero.positioning}</strong> {t.hero.lead}
-            </p>
-            {countdownStart && phase && phase.kind !== 'after' && (
-              <Countdown
-                start={countdownStart}
-                end={event.endDate}
-                initial={phase}
-                locale={locale}
-                labels={t.countdown}
-                programmeHref={`/${locale}/programme`}
-              />
+      {/* ACCROCHE PLEIN ÉCRAN (direction D) : l'en-tête se pose sur la photo (voir styles.css, .hero-d) */}
+      <section className="hero-d">
+        <Image
+          className="hero-d__photo"
+          src="/images/yaligimba.jpg"
+          alt={h.heroAlt}
+          fill
+          sizes="100vw"
+          priority
+        />
+        <div className="container hero-d__main">
+          <span className="eyebrow eyebrow--light">
+            {t.hero.eyebrow} · {event.city} · {event.dates}
+          </span>
+          {/* Titre : chaque mot monte de derrière un cache au chargement (voir .hero-d__word) */}
+          <h1 className="hero-d__title">
+            {segmentWords(t.hero.titleLight + t.hero.titleBold, locale).map((w, i) =>
+              w.trim() ? (
+                <span key={i} className="hero-d__word">
+                  <span style={{ '--i': i } as React.CSSProperties}>{w}</span>
+                </span>
+              ) : (
+                w
+              ),
             )}
-            <div className="actions">
-              <Link className="btn btn--yellow" href={`/${locale}/participer`}>
-                {t.cta.interest}
-              </Link>
-              <Link className="btn btn--outline-light" href={`/${locale}/partenariats`}>
-                {t.cta.partner}
-              </Link>
+          </h1>
+          <p className="hero-d__lead">{t.hero.positioning}</p>
+          {countdownStart && phase && phase.kind !== 'after' && (
+            <Countdown
+              start={countdownStart}
+              end={event.endDate}
+              initial={phase}
+              locale={locale}
+              labels={t.countdown}
+              programmeHref={`/${locale}/programme`}
+            />
+          )}
+          <div className="actions hero-d__actions">
+            <Link className="btn-pill" href={`/${locale}/participer`}>
+              {t.cta.interest}
+              <span className="btn-pill__icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M3 11 11 3M5 3h6v6" />
+                </svg>
+              </span>
+            </Link>
+            <Link className="link-arrow hero-d__secondary" href={`/${locale}/programme`}>
+              {t.cta.programme} <Arrow />
+            </Link>
+          </div>
+        </div>
+
+        {/* INFOS CLÉS */}
+        <div className="container hero-d__foot">
+          <dl className="hero-d__infos">
+            <div>
+              <dt>{t.info.dates}</dt>
+              <dd>
+                {event.dates}
+                {pending(event.datesConfirmed)}
+              </dd>
             </div>
-          </div>
-          <div className="hero__photo">
-            <Image src="/images/masina.jpg" alt="Boulevard de Masina vers N'djili, Kinshasa" fill sizes="(max-width: 900px) 100vw, 50vw" priority />
-          </div>
+            <div>
+              <dt>{t.info.place}</dt>
+              <dd>
+                {event.city}
+                {event.venue ? ` · ${event.venue}` : ''}
+                {pending(event.venueConfirmed)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t.info.format}</dt>
+              <dd>{event.format}</dd>
+            </div>
+          </dl>
+          <span className="hero-d__credit">{h.photoCredit}</span>
         </div>
       </section>
 
-      {/* INFOS CLÉS */}
-      <section className="infos">
-        <div className="container infos__grid">
-          <div>
-            <span className="label">{t.info.dates}</span>
-            <strong>
-              {event.dates}
-              {pending(event.datesConfirmed)}
-            </strong>
-          </div>
-          <div>
-            <span className="label">{t.info.place}</span>
-            <strong>
-              {event.city}
-              {event.venue ? ` · ${event.venue}` : ''}
-              {pending(event.venueConfirmed)}
-            </strong>
-          </div>
-          <div>
-            <span className="label">{t.info.format}</span>
-            <strong>{event.format}</strong>
-          </div>
-          <span className="muted small">{t.hero.photoCredit}</span>
-        </div>
-      </section>
+      {/* MISSION RÉVÉLÉE AU DÉFILEMENT */}
+      <MissionReveal locale={locale} text={h.mission} closing={h.missionClosing} />
 
       {/* QUATRE ACCÈS DIRECTS (analyse, étape 2) */}
       <section className="section section--tight" aria-labelledby="quick-title">
@@ -185,61 +208,100 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* COMPOSANTES */}
-      <section className="section section--alt">
-        <div className="container stack">
+      {/* COMPOSANTES : liste + panneau photo (accordéon sur mobile) */}
+      <section className="section section--alt" aria-labelledby="components-title">
+        <div className="container stack stack--lg">
           <div className="section__head">
-            <h2 className="h2">
-              {t.components.titleLight}
-              <strong className="accent">{t.components.titleBold}</strong>
-            </h2>
+            <div className="stack">
+              <h2 className="h2 h2--d" id="components-title">
+                {t.components.titleLight}
+                {t.components.titleBold}
+              </h2>
+              <p className="text-muted">{h.componentsIntro}</p>
+            </div>
             <Link className="link-arrow" href={`/${locale}/programme`}>
               {t.cta.programme} <Arrow />
             </Link>
           </div>
-          <div className="cards">
-            {t.components.items.map((item, i) => (
-              <Link
-                key={item.title}
-                href={componentKeys[i] === 'trophees' ? `/${locale}/trophees` : `/${locale}/programme`}
-                className="card"
-                style={{ borderTopColor: ruleColors[i] }}
-              >
-                <span className="card__num">0{i + 1}</span>
-                <span className="card__title">{item.title}</span>
-                <span className="card__text">{item.text}</span>
-              </Link>
-            ))}
+          <ComponentsShowcase
+            more={h.more}
+            items={t.components.items.map((item, i) => ({
+              title: item.title,
+              text: item.text,
+              href: componentKeys[i] === 'trophees' ? `/${locale}/trophees` : `/${locale}/programme`,
+              image: componentImages[i],
+              color: ruleColors[i],
+            }))}
+          />
+        </div>
+      </section>
+
+      {/* SECTEURS EN GRAND : chacun mène à ses fiches sur DATA */}
+      <section className="section" aria-labelledby="sectors-title">
+        <div className="container sectors-d">
+          <div className="stack">
+            <h2 className="eyebrow" id="sectors-title">
+              {h.sectorsEyebrow}
+            </h2>
+            <ul className="sectors-d__list">
+              {sectorKeys.map((key) => (
+                <li key={key}>
+                  <a href={dataUrl(locale, `/?secteur=${key}`)}>{sectorLabel(key, locale)}</a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted">{h.sectorsText}</p>
+          </div>
+          <div className="sectors-d__photo">
+            <Image src="/images/port.jpg" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" />
           </div>
         </div>
       </section>
 
-      {/* SCD-RDC DATA */}
-      <section className="section">
-        <div className="container split">
-          <div className="stack">
-            <span className="eyebrow">{t.data.eyebrow}</span>
-            <h2 className="h2">
-              {t.data.titleLight}
-              <strong>{t.data.titleBold}</strong>
-            </h2>
-            <p className="text-muted">{t.data.text}</p>
-            <a className="btn btn--navy" href={dataUrl(locale)}>
-              {t.cta.data}
-            </a>
-          </div>
-          <div className="data-visual">
-            <div className="data-visual__box">
-              <div>
-                <span className="data-visual__num">
-                  <CountUp value={50} />
+      {/* SCD-RDC DATA : bloc sombre, chiffres réels uniquement */}
+      <section className="section section--flush-top">
+        <div className="container">
+          <div className="data-d">
+            <div className="stack">
+              <span className="eyebrow data-d__eyebrow">{t.data.eyebrow}</span>
+              <h2 className="h2 h2--d">
+                {t.data.titleLight}
+                {t.data.titleBold}
+              </h2>
+              <p className="data-d__text">{t.data.text}</p>
+              <a className="btn-pill" href={dataUrl(locale)}>
+                {t.cta.data}
+                <span className="btn-pill__icon btn-pill__icon--navy" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M3 11 11 3M5 3h6v6" />
+                  </svg>
                 </span>
-                <span>{t.data.sample}</span>
-              </div>
-              <p>{t.data.note}</p>
+              </a>
             </div>
-            <Image src="/images/yambendu.jpg" alt="Village de pêcheurs de Yambendu, Mongala" width={600} height={400} />
-            <Image src="/images/port.jpg" alt="Grues portuaires au bord du fleuve" width={600} height={400} />
+            <dl className="data-d__figures">
+              <div>
+                <dt>{h.figures.provinces}</dt>
+                <dd>
+                  <CountUp value={26} />
+                </dd>
+              </div>
+              <div>
+                <dt>{h.figures.sdgs}</dt>
+                <dd>
+                  <CountUp value={17} />
+                </dd>
+              </div>
+              <div>
+                <dt>{h.figures.sample}</dt>
+                <dd>
+                  <CountUp value={50} />
+                </dd>
+              </div>
+              <div>
+                <dt>{h.figures.sheetText}</dt>
+                <dd className="data-d__word">{h.figures.sheet}</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
