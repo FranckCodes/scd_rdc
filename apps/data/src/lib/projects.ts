@@ -11,7 +11,8 @@ import {
   type SectorId,
 } from '@scd/ui/reference'
 
-import { DEMO_PROJECTS } from './demo'
+import { demoProjects } from './demo'
+import type { Lang } from './i18n'
 
 // Fiches projets publiées par SCD-RDC DATA.
 // Source unique : l'API du site institutionnel (rubrique « Projets » de l'administration), qui ne livre
@@ -44,6 +45,8 @@ export type Project = {
   results: ProjectResult[]
   dataSource: string
   updatedOn: string
+  /** Langue des textes affichés : « fr » sur la version anglaise si la fiche n'a pas encore été traduite. */
+  textLang: Lang
 }
 
 export type ProjectsData = { mode: 'api' | 'demo'; projects: Project[] } | { mode: 'unavailable'; projects: Project[] }
@@ -130,16 +133,42 @@ function normalize(doc: Doc): Project | null {
     results,
     dataSource,
     updatedOn,
+    textLang: 'fr',
   }
 }
 
-async function fetchValidatedProjects(): Promise<Project[]> {
+/**
+ * Version anglaise d'une fiche : chaque texte traduit dans l'administration remplace le français ;
+ * un texte non traduit reste en français (jamais de traduction automatique d'une donnée validée).
+ */
+function withEnglish(project: Project, doc: Doc | undefined): Project {
+  if (!doc) return project
+  const title = text(doc.title)
+  const summary = text(doc.summary)
+  const rows = Array.isArray(doc.results) ? (doc.results as Doc[]) : []
+  return {
+    ...project,
+    title: title ?? project.title,
+    summary: summary ?? project.summary,
+    objectives: text(doc.objectives) ?? project.objectives,
+    targetPopulation: text(doc.targetPopulation) ?? project.targetPopulation,
+    results: project.results.map((result, i) => ({
+      ...result,
+      indicator: (rows[i] && typeof rows[i] === 'object' && text(rows[i].indicator)) || result.indicator,
+    })),
+    textLang: title && summary ? 'en' : 'fr',
+  }
+}
+
+async function fetchDocs(locale: Lang): Promise<Doc[]> {
   const query = new URLSearchParams({
     'where[validationStatus][equals]': 'confirme',
     depth: '0',
-    locale: 'fr',
+    locale,
     pagination: 'false',
   })
+  // En anglais, aucun repli vers le français côté API : on sait ainsi ce qui est réellement traduit.
+  if (locale !== 'fr') query.set('fallback-locale', 'none')
   const response = await fetch(`${API_BASE}/api/projects?${query}`, {
     headers: { Accept: 'application/json' },
     // Une fiche validée dans l'administration apparaît sur DATA en 5 minutes au plus.
@@ -148,21 +177,28 @@ async function fetchValidatedProjects(): Promise<Project[]> {
   if (!response.ok) throw new Error(`API des projets : réponse ${response.status}`)
   const body = (await response.json()) as { docs?: unknown }
   if (!Array.isArray(body.docs)) throw new Error('API des projets : réponse inattendue')
-  return body.docs.flatMap((doc) => {
-    const project = doc && typeof doc === 'object' ? normalize(doc as Doc) : null
+  return body.docs.filter((doc): doc is Doc => Boolean(doc) && typeof doc === 'object')
+}
+
+async function fetchValidatedProjects(lang: Lang): Promise<Project[]> {
+  const projects = (await fetchDocs('fr')).flatMap((doc) => {
+    const project = normalize(doc)
     return project ? [project] : []
   })
+  if (lang === 'fr' || projects.length === 0) return projects
+  const english = new Map((await fetchDocs('en')).map((doc) => [text(doc.slug), doc]))
+  return projects.map((project) => withEnglish(project, english.get(project.slug)))
 }
 
 const byMostRecent = (a: Project, b: Project) =>
-  b.updatedOn.localeCompare(a.updatedOn) || a.title.localeCompare(b.title, 'fr')
+  b.updatedOn.localeCompare(a.updatedOn) || a.slug.localeCompare(b.slug)
 
 /** Toutes les fiches publiables, de la plus récemment mise à jour à la plus ancienne (mémorisé par requête). */
-export const getProjects = cache(async (): Promise<ProjectsData> => {
-  const illustration = (): ProjectsData => ({ mode: 'demo', projects: [...DEMO_PROJECTS].sort(byMostRecent) })
+export const getProjects = cache(async (lang: Lang): Promise<ProjectsData> => {
+  const illustration = (): ProjectsData => ({ mode: 'demo', projects: [...demoProjects(lang)].sort(byMostRecent) })
   if (isLocalDemo) return illustration()
   try {
-    const projects = (await fetchValidatedProjects()).sort(byMostRecent)
+    const projects = (await fetchValidatedProjects(lang)).sort(byMostRecent)
     if (projects.length === 0 && illustrationAllowed) return illustration()
     return { mode: 'api', projects }
   } catch (error) {

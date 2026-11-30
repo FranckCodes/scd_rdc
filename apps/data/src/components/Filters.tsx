@@ -5,12 +5,13 @@ import React, { useState } from 'react'
 import { PROJECT_STATUSES, PROVINCES, SDGS, SECTORS } from '@scd/ui/reference'
 
 import { dashboardHref, type Filters as FilterValues } from '../lib/filters'
+import { localized, sdgLabel } from '../lib/format'
+import { dict, type Lang } from '../lib/i18n'
 import { isPlainClick, useDashboardNav } from './DashboardNav'
 
 type Values = Pick<FilterValues, 'secteur' | 'province' | 'odd' | 'statut'>
 type Draft = { secteur: string; province: string; odd: string; statut: string }
 
-const SDG_OPTIONS = SDGS.map((s) => ({ id: s.id, label: `ODD ${s.id} — ${s.fr}` }))
 
 const toDraft = (values: Values): Draft => ({
   secteur: values.secteur ?? '',
@@ -23,7 +24,9 @@ const toDraft = (values: Values): Draft => ({
 // - Sans JavaScript : formulaire GET classique.
 // - Avec JavaScript : mise à jour sans rechargement (voir DashboardNav) ; les listes suivent aussi
 //   les choix faits sur la carte.
-export function Filters({ values }: { values: Values }) {
+export function Filters({ values, lang }: { values: Values; lang: Lang }) {
+  const t = dict(lang).filters
+  const base = lang === 'en' ? '/en' : '/'
   const { go, isPending } = useDashboardNav()
   const [draft, setDraft] = useState(() => toDraft(values))
   const key = `${values.secteur ?? ''}|${values.province ?? ''}|${values.odd ?? ''}|${values.statut ?? ''}`
@@ -37,7 +40,7 @@ export function Filters({ values }: { values: Values }) {
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     go(
-      dashboardHref({
+      dashboardHref(lang, {
         secteur: (draft.secteur || undefined) as Values['secteur'],
         province: (draft.province || undefined) as Values['province'],
         odd: (draft.odd || undefined) as Values['odd'],
@@ -61,11 +64,11 @@ export function Filters({ values }: { values: Values }) {
   )
 
   return (
-    <form className="filters" action="/" method="get" onSubmit={onSubmit} aria-busy={isPending}>
-      {select('secteur', 'Secteur', 'Tous les secteurs', SECTORS)}
-      {select('province', 'Province', 'Toutes les provinces', PROVINCES)}
-      {select('odd', 'Objectif (ODD)', 'Tous les ODD', SDG_OPTIONS)}
-      {select('statut', 'Avancement', 'Tous les statuts', PROJECT_STATUSES)}
+    <form className="filters" action={base} method="get" onSubmit={onSubmit} aria-busy={isPending}>
+      {select('secteur', t.sector, t.allSectors, localized(SECTORS, lang))}
+      {select('province', t.province, t.allProvinces, localized(PROVINCES, lang))}
+      {select('odd', t.sdg, t.allSdgs, SDGS.map((s) => ({ id: s.id, label: sdgLabel(s.id, lang) })))}
+      {select('statut', t.status, t.allStatuses, localized(PROJECT_STATUSES, lang))}
       <div className="filters__actions">
         <button className="btn btn--navy" type="submit" disabled={isPending}>
           {isPending && (
@@ -76,19 +79,19 @@ export function Filters({ values }: { values: Values }) {
               </svg>
             </span>
           )}
-          Filtrer
+          {t.submit}
         </button>
         {hasFilters && (
           <a
             className="filters__reset"
-            href="/"
+            href={base}
             onClick={(event) => {
               if (!isPlainClick(event)) return
               event.preventDefault()
-              go('/')
+              go(base)
             }}
           >
-            Réinitialiser
+            {t.reset}
           </a>
         )}
       </div>

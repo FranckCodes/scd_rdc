@@ -6,6 +6,7 @@ import type { ProvinceId } from '@scd/ui/reference'
 
 import { dashboardHref, type Filters } from '../lib/filters'
 import { countLabel, provinceLabel } from '../lib/format'
+import { dict, type Lang } from '../lib/i18n'
 import { MAP_VIEWBOX, PROVINCE_PATHS } from '../lib/provinces-geo'
 import { bucketLabel, buildBuckets, levelFor } from '../lib/scale'
 import { isPlainClick, useDashboardNav } from './DashboardNav'
@@ -54,15 +55,19 @@ const KEY_STEPS: Record<string, number | 'first' | 'last' | undefined> = {
 }
 
 export function ProvinceMap({
+  lang,
   stats,
   selected,
   filters,
 }: {
+  lang: Lang
   stats: Record<string, ProvinceStat>
   selected?: string
   filters: Pick<Filters, 'secteur' | 'statut' | 'odd'>
 }) {
   const { go, isPending } = useDashboardNav()
+  const t = dict(lang).map
+  const colon = lang === 'fr' ? ' :' : ':'
   // Liens <a> du SVG (React les type comme des liens HTML ; les deux ont focus())
   const links = useRef(new Map<string, HTMLAnchorElement>())
   const [hovered, setHovered] = useState<string | null>(null)
@@ -80,7 +85,7 @@ export function ProvinceMap({
   const zoom = zoomTo(selectedShape?.box)
   const active = hovered ?? focused
   const activeShape = active && active !== selected ? SHAPES.get(active) : undefined
-  const resetHref = dashboardHref(filters)
+  const resetHref = dashboardHref(lang, filters)
 
   function show(id: string) {
     setTipId(id)
@@ -130,7 +135,7 @@ export function ProvinceMap({
             {PROVINCE_PATHS.map((p) => {
               const count = stats[p.id]?.count ?? 0
               const isSelected = p.id === selected
-              const href = dashboardHref({ ...filters, province: isSelected ? undefined : (p.id as ProvinceId) })
+              const href = dashboardHref(lang, { ...filters, province: isSelected ? undefined : (p.id as ProvinceId) })
               return (
                 <a
                   key={p.id}
@@ -143,7 +148,7 @@ export function ProvinceMap({
                   data-level={levelFor(count, buckets)}
                   tabIndex={p.id === tabStop ? 0 : -1}
                   aria-current={isSelected ? 'true' : undefined}
-                  aria-label={`${provinceLabel(p.id)} : ${countLabel(count, 'projet', 'projets')}`}
+                  aria-label={`${provinceLabel(p.id, lang)}${colon} ${countLabel(count, 'project', lang)}`}
                   onClick={(event) => navigate(event, href)}
                   onPointerEnter={() => {
                     setHovered(p.id)
@@ -170,7 +175,7 @@ export function ProvinceMap({
 
         {selected && (
           <a className="map__reset" href={resetHref} onClick={(event) => navigate(event, resetHref)}>
-            <span aria-hidden="true">←</span> Toute la RDC
+            <span aria-hidden="true">←</span> {t.reset}
           </a>
         )}
 
@@ -183,8 +188,8 @@ export function ProvinceMap({
         >
           {tipId && (
             <>
-              <strong>{provinceLabel(tipId)}</strong>
-              <span>{countLabel(tipStat?.count ?? 0, 'projet', 'projets')}</span>
+              <strong>{provinceLabel(tipId, lang)}</strong>
+              <span>{countLabel(tipStat?.count ?? 0, 'project', lang)}</span>
               {tipStat?.funding && <span>{tipStat.funding}</span>}
             </>
           )}
@@ -194,16 +199,16 @@ export function ProvinceMap({
       <figcaption className="map__caption">
         {selected && (
           <p className="map__selection" key={selected}>
-            <strong>{provinceLabel(selected)}</strong> · {countLabel(selectedStat?.count ?? 0, 'projet', 'projets')}
+            <strong>{provinceLabel(selected, lang)}</strong> · {countLabel(selectedStat?.count ?? 0, 'project', lang)}
             {selectedStat?.funding ? ` · ${selectedStat.funding}` : ''}
           </p>
         )}
         <div className="legend">
-          <span className="legend__title">Nombre de projets</span>
+          <span className="legend__title">{t.legend}</span>
           <ul className="legend__scale">
             <li>
               <span className="legend__swatch" data-level="0" />
-              Aucun
+              {t.none}
             </li>
             {buckets.map((bucket) => (
               <li key={bucket.level}>
@@ -214,11 +219,11 @@ export function ProvinceMap({
           </ul>
         </div>
         <p className="map__credit">
-          Fond de carte : <a href="https://www.geoboundaries.org/">geoBoundaries</a>, ©{' '}
-          <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a> (ODbL 1.0).
+          {t.creditLead} <a href="https://www.geoboundaries.org/">geoBoundaries</a>, ©{' '}
+          <a href="https://www.openstreetmap.org/copyright">{t.creditOsm}</a> (ODbL 1.0).
         </p>
         <p id="carte-aide" className="visually-hidden">
-          Utilisez les flèches pour parcourir les provinces, puis Entrée pour afficher leurs projets.
+          {t.help}
         </p>
       </figcaption>
     </figure>

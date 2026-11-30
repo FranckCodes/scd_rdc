@@ -12,16 +12,17 @@ type Nav = { isPending: boolean; go: (href: string) => void }
 
 const NavContext = createContext<Nav | null>(null)
 
-export function DashboardNav({ summary, children }: { summary: string; children: React.ReactNode }) {
+export function DashboardNav({ updatedLabel, children }: { updatedLabel: string; children: React.ReactNode }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [status, setStatus] = useState('')
   const wasPending = useRef(false)
 
+  // « Résultats mis à jour : 12 projets. » / « Results updated: 12 projects. »
   useEffect(() => {
-    if (wasPending.current && !isPending) setStatus(`Résultats mis à jour : ${summary}.`)
+    if (wasPending.current && !isPending) setStatus(updatedLabel)
     wasPending.current = isPending
-  }, [isPending, summary])
+  }, [isPending, updatedLabel])
 
   const go = useCallback(
     (href: string) => {

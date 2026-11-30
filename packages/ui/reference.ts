@@ -21,11 +21,11 @@ export const PROVINCES = [
   { id: 'mai-ndombe', iso: 'CD-MN', label: 'Mai-Ndombe' },
   { id: 'maniema', iso: 'CD-MA', label: 'Maniema' },
   { id: 'mongala', iso: 'CD-MO', label: 'Mongala' },
-  { id: 'nord-kivu', iso: 'CD-NK', label: 'Nord-Kivu' },
-  { id: 'nord-ubangi', iso: 'CD-NU', label: 'Nord-Ubangi' },
+  { id: 'nord-kivu', iso: 'CD-NK', label: 'Nord-Kivu', en: 'North Kivu' },
+  { id: 'nord-ubangi', iso: 'CD-NU', label: 'Nord-Ubangi', en: 'North Ubangi' },
   { id: 'sankuru', iso: 'CD-SA', label: 'Sankuru' },
-  { id: 'sud-kivu', iso: 'CD-SK', label: 'Sud-Kivu' },
-  { id: 'sud-ubangi', iso: 'CD-SU', label: 'Sud-Ubangi' },
+  { id: 'sud-kivu', iso: 'CD-SK', label: 'Sud-Kivu', en: 'South Kivu' },
+  { id: 'sud-ubangi', iso: 'CD-SU', label: 'Sud-Ubangi', en: 'South Ubangi' },
   { id: 'tanganyika', iso: 'CD-TA', label: 'Tanganyika' },
   { id: 'tshopo', iso: 'CD-TO', label: 'Tshopo' },
   { id: 'tshuapa', iso: 'CD-TU', label: 'Tshuapa' },
@@ -35,27 +35,27 @@ export type ProvinceId = (typeof PROVINCES)[number]['id']
 
 /** Secteurs (TDR §7) — mêmes valeurs que dans l'administration du site. */
 export const SECTORS = [
-  { id: 'infrastructures', label: 'Infrastructures' },
-  { id: 'energie', label: 'Énergie' },
-  { id: 'capital-humain', label: 'Capital humain' },
-  { id: 'climat', label: 'Climat' },
-  { id: 'agriculture', label: 'Agriculture' },
-  { id: 'industrie', label: 'Industrie' },
-  { id: 'sante', label: 'Santé' },
-  { id: 'territoires', label: 'Territoires' },
-  { id: 'culture', label: 'Culture' },
+  { id: 'infrastructures', label: 'Infrastructures', en: 'Infrastructure' },
+  { id: 'energie', label: 'Énergie', en: 'Energy' },
+  { id: 'capital-humain', label: 'Capital humain', en: 'Human capital' },
+  { id: 'climat', label: 'Climat', en: 'Climate' },
+  { id: 'agriculture', label: 'Agriculture', en: 'Agriculture' },
+  { id: 'industrie', label: 'Industrie', en: 'Industry' },
+  { id: 'sante', label: 'Santé', en: 'Health' },
+  { id: 'territoires', label: 'Territoires', en: 'Territorial development' },
+  { id: 'culture', label: 'Culture', en: 'Culture' },
 ] as const
 
 export type SectorId = (typeof SECTORS)[number]['id']
 
 /** Statut d'avancement d'un projet (TDR §9). */
 export const PROJECT_STATUSES = [
-  { id: 'annonce', label: 'Annoncé' },
-  { id: 'en-preparation', label: 'En préparation' },
-  { id: 'finance', label: 'Financé' },
-  { id: 'en-execution', label: 'En exécution' },
-  { id: 'acheve', label: 'Achevé' },
-  { id: 'cloture', label: 'Clôturé' },
+  { id: 'annonce', label: 'Annoncé', en: 'Announced' },
+  { id: 'en-preparation', label: 'En préparation', en: 'In preparation' },
+  { id: 'finance', label: 'Financé', en: 'Funded' },
+  { id: 'en-execution', label: 'En exécution', en: 'Under way' },
+  { id: 'acheve', label: 'Achevé', en: 'Completed' },
+  { id: 'cloture', label: 'Clôturé', en: 'Closed' },
 ] as const
 
 export type ProjectStatusId = (typeof PROJECT_STATUSES)[number]['id']

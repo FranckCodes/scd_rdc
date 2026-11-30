@@ -138,6 +138,14 @@ Valider le fichier de migration avec le code. Il sera appliqué au prochain dép
 5. La fiche apparaît sur `data.scd-rdc.org` en 5 minutes au plus. Repasser une fiche à « En attente »
    la retire de DATA dans le même délai.
 
+**Version anglaise** (`data.scd-rdc.org/en`) : l'interface est entièrement traduite. Pour qu'une fiche
+s'affiche en anglais, passer l'administration en **English** (sélecteur de langue en haut de la fiche) et
+remplir l'intitulé, le résumé et, si possible, les objectifs, la population cible et les indicateurs.
+Une fiche sans intitulé et résumé anglais reste affichée en français sur la version anglaise, avec la
+mention « In French » : aucune traduction automatique d'une donnée validée. Les adresses françaises
+(`/`, `/projets/…`, `/methodologie`) ne changent pas ; les pages du site en anglais, chinois, russe et
+arabe mènent vers la version anglaise.
+
 Données d'illustration en local même si des fiches existent : créer `apps/data/.env.local` contenant
 `DATA_DEMO=1`, puis `pnpm --filter data dev` (http://localhost:3001). Un bandeau jaune rappelle que tout est fictif.
 

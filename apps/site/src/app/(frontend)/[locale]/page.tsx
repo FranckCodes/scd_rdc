@@ -15,6 +15,7 @@ import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageDictionary } from '@/i18n/pages'
 import { componentKeys } from '@/i18n/sectors'
+import { dataUrl } from '@/lib/data-url'
 import { eventPhase } from '@/lib/event-time'
 
 // Page d'accueil — direction C2 « Bleu institutionnel » (TDR §7).
@@ -223,7 +224,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <strong>{t.data.titleBold}</strong>
             </h2>
             <p className="text-muted">{t.data.text}</p>
-            <a className="btn btn--navy" href={process.env.NEXT_PUBLIC_DATA_URL || 'http://localhost:3001'}>
+            <a className="btn btn--navy" href={dataUrl(locale)}>
               {t.cta.data}
             </a>
           </div>

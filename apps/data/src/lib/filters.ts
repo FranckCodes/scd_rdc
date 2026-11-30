@@ -9,6 +9,7 @@ import {
   type SectorId,
 } from '@scd/ui/reference'
 
+import type { Lang } from './i18n'
 import type { Project } from './projects'
 
 // Filtres du tableau de bord, portés par l'adresse (?secteur=…&province=…&odd=…&statut=…&page=…) :
@@ -50,7 +51,7 @@ export function applyFilters(projects: Project[], filters: Partial<Filters>, ign
 }
 
 /** Adresse du tableau de bord pour un jeu de filtres (la page 1 n'apparaît pas dans l'adresse). */
-export function dashboardHref(filters: Partial<Filters>, hash?: string) {
+export function dashboardHref(lang: Lang, filters: Partial<Filters>, hash?: string) {
   const params = new URLSearchParams()
   if (filters.secteur) params.set('secteur', filters.secteur)
   if (filters.province) params.set('province', filters.province)
@@ -58,5 +59,5 @@ export function dashboardHref(filters: Partial<Filters>, hash?: string) {
   if (filters.statut) params.set('statut', filters.statut)
   if (filters.page && filters.page > 1) params.set('page', String(filters.page))
   const query = params.toString()
-  return `/${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`
+  return `${lang === 'en' ? '/en' : '/'}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`
 }

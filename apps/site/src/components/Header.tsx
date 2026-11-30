@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
+import { dataUrl } from '@/lib/data-url'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileMenu } from './MobileMenu'
@@ -13,7 +14,7 @@ export function navLinks(locale: Locale, t: Dictionary): NavItem[] {
     { href: `/${locale}/a-propos`, label: t.nav.about },
     { href: `/${locale}/programme`, label: t.nav.programme },
     { href: `/${locale}/salon`, label: t.nav.salon },
-    { href: process.env.NEXT_PUBLIC_DATA_URL || 'http://localhost:3001', label: t.nav.data, external: true },
+    { href: dataUrl(locale), label: t.nav.data, external: true },
     { href: `/${locale}/partenariats`, label: t.nav.partnerships },
     { href: `/${locale}/presse`, label: t.nav.press },
   ]

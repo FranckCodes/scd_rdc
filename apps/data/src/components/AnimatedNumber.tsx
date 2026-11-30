@@ -8,10 +8,10 @@ import { useEffect, useRef, useState } from 'react'
 // La page envoyée par le serveur contient déjà le texte exact ; les lecteurs d'écran ne lisent que lui.
 // Aucun mouvement si « Réduire les animations » est activé, ni si le nombre est déjà visible au chargement.
 
-const FORMATS = {
-  integer: new Intl.NumberFormat('fr-FR'),
-  compact: new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }),
-}
+const formatter = (locale: string, format: 'integer' | 'compact') =>
+  format === 'integer'
+    ? new Intl.NumberFormat(locale)
+    : new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 })
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -20,12 +20,15 @@ export function AnimatedNumber({
   text,
   format = 'integer',
   suffix = '',
+  locale = 'fr-FR',
 }: {
   value: number
   /** Valeur finale déjà formatée par le serveur (affichée hors animation) */
   text: string
-  format?: keyof typeof FORMATS
+  format?: 'integer' | 'compact'
   suffix?: string
+  /** « fr-FR » ou « en-GB », comme le texte du serveur */
+  locale?: string
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [display, setDisplay] = useState<string | null>(null) // null : texte du serveur
@@ -35,7 +38,7 @@ export function AnimatedNumber({
   const frame = useRef(0)
 
   const render = (v: number) =>
-    `${FORMATS[format].format(format === 'integer' ? Math.round(v) : v)}${suffix}`
+    `${formatter(locale, format).format(format === 'integer' ? Math.round(v) : v)}${suffix}`
 
   const run = (from: number, to: number, duration: number) => {
     cancelAnimationFrame(frame.current)

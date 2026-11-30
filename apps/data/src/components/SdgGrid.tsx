@@ -5,7 +5,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { SDGS, sdgIcon, type SdgId } from '@scd/ui/reference'
 
 import { dashboardHref, type Filters } from '../lib/filters'
-import { countLabel } from '../lib/format'
+import { countLabel, sdgLabel } from '../lib/format'
+import { dict, type Lang } from '../lib/i18n'
 import { isPlainClick, useDashboardNav } from './DashboardNav'
 
 // Grille des 17 Objectifs de développement durable, sur le modèle de la carte des provinces.
@@ -16,15 +17,19 @@ import { isPlainClick, useDashboardNav } from './DashboardNav'
 // - Apparition en cascade au premier affichage (30 ms d'écart), légère élévation au survol ;
 //   rien ne bouge avec « Réduire les animations ». Sans JavaScript, ce sont de simples liens.
 export function SdgGrid({
+  lang,
   counts,
   selected,
   filters,
 }: {
+  lang: Lang
   counts: Record<string, number>
   selected?: SdgId
   filters: Omit<Partial<Filters>, 'odd' | 'page'>
 }) {
   const { go, isPending } = useDashboardNav()
+  const t = dict(lang).sdg
+  const colon = lang === 'fr' ? ' :' : ':'
   const ref = useRef<HTMLUListElement>(null)
   const [reveal, setReveal] = useState<'armed' | 'play' | undefined>(undefined)
 
@@ -58,12 +63,12 @@ export function SdgGrid({
         {SDGS.map((sdg, index) => {
           const count = counts[sdg.id] ?? 0
           const isSelected = selected === sdg.id
-          const name = `ODD ${sdg.id} — ${sdg.fr}`
-          const label = `${name} : ${countLabel(count, 'projet', 'projets')}`
+          const name = sdgLabel(sdg.id, lang)
+          const label = `${name}${colon} ${countLabel(count, 'project', lang)}`
           const icon = (
             // Icône officielle (ONU), non modifiée ; le texte est repris dans l'étiquette accessible
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={sdgIcon(sdg.id, 'fr')} alt="" width={160} height={160} loading="lazy" decoding="async" />
+            <img src={sdgIcon(sdg.id, lang)} alt="" width={160} height={160} loading="lazy" decoding="async" />
           )
           const badge = (
             <span className="sdg__count" aria-hidden="true">
@@ -75,21 +80,21 @@ export function SdgGrid({
               {count > 0 || isSelected ? (
                 <a
                   className="sdg__tile"
-                  href={dashboardHref({ ...filters, odd: isSelected ? undefined : sdg.id }, 'odd-titre')}
+                  href={dashboardHref(lang, { ...filters, odd: isSelected ? undefined : sdg.id }, 'odd-titre')}
                   aria-current={isSelected ? 'true' : undefined}
-                  aria-label={isSelected ? `${label} (filtre actif, cliquer pour le retirer)` : label}
+                  aria-label={isSelected ? `${label} ${t.activeFilter}` : label}
                   title={name}
                   onClick={(event) => {
                     if (!isPlainClick(event)) return
                     event.preventDefault()
-                    go(dashboardHref({ ...filters, odd: isSelected ? undefined : sdg.id }))
+                    go(dashboardHref(lang, { ...filters, odd: isSelected ? undefined : sdg.id }))
                   }}
                 >
                   {icon}
                   {badge}
                 </a>
               ) : (
-                <span className="sdg__tile sdg__tile--empty" role="img" aria-label={label} title={`${name} : aucun projet`}>
+                <span className="sdg__tile sdg__tile--empty" role="img" aria-label={label} title={`${name}${colon} ${t.none}`}>
                   {icon}
                 </span>
               )}
@@ -98,8 +103,7 @@ export function SdgGrid({
         })}
       </ul>
       <p className="sdg__legend">
-        Le chiffre indique le nombre de fiches liées à chaque objectif, selon la déclaration de l’institution porteuse.
-        Une fiche peut contribuer à plusieurs objectifs. Icônes : Nations Unies.
+        {t.legend}
       </p>
     </div>
   )
