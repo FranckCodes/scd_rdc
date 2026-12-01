@@ -17,6 +17,8 @@ export type HomeDictionary = {
   sectorsCta: string
   figures: { provinces: string; sdgs: string; sample: string; sheet: string; sheetText: string }
   footerCta: string
+  /** Section ODD en arche : pastille, trois étapes (fonctionnement de DATA) et lien affiché au survol d'une tuile */
+  sdgArch: { eyebrow: string; steps: { title: string; text: string }[]; tileCta: string }
 }
 
 const fr: HomeDictionary = {
@@ -39,6 +41,15 @@ const fr: HomeDictionary = {
     sheetText: 'indiqués sur chaque fiche',
   },
   footerCta: 'Dites-nous comment vous souhaitez contribuer.',
+  sdgArch: {
+    eyebrow: '17 objectifs · un cadre commun',
+    steps: [
+      { title: 'Les institutions déclarent', text: 'Chaque projet présenté sur SCD-RDC DATA indique les objectifs auxquels il contribue, selon la déclaration de l’institution qui le porte.' },
+      { title: 'Vous choisissez un objectif', text: 'Touchez une tuile ci-dessus : vous arrivez directement sur les projets liés à cet objectif.' },
+      { title: 'Vous consultez les fiches', text: 'Chaque fiche sur DATA précise sa source, sa date et son statut de validation.' },
+    ],
+    tileCta: 'Voir ses projets sur DATA',
+  },
 }
 
 const en: HomeDictionary = {
@@ -61,6 +72,15 @@ const en: HomeDictionary = {
     sheetText: 'shown on every project sheet',
   },
   footerCta: 'Tell us how you would like to contribute.',
+  sdgArch: {
+    eyebrow: '17 goals · one shared framework',
+    steps: [
+      { title: 'Institutions declare', text: 'Each project on SCD-RDC DATA shows the goals it contributes to, as declared by the institution that leads it.' },
+      { title: 'You choose a goal', text: 'Select a tile above to go straight to the projects linked to that goal.' },
+      { title: 'You read the project sheets', text: 'Each sheet on DATA states its source, its date and its validation status.' },
+    ],
+    tileCta: 'See its projects on DATA',
+  },
 }
 
 const zh: HomeDictionary = {
@@ -81,6 +101,15 @@ const zh: HomeDictionary = {
     sheetText: '每份项目卡片均有注明',
   },
   footerCta: '告诉我们您希望如何参与。',
+  sdgArch: {
+    eyebrow: '17 个目标 · 一个共同框架',
+    steps: [
+      { title: '机构自行申报', text: '在 SCD-RDC DATA 上展示的每个项目都注明其所贡献的目标，依据牵头机构的申报。' },
+      { title: '选择一个目标', text: '点击上方的方块，即可直达与该目标相关的项目。' },
+      { title: '查阅项目档案', text: 'DATA 上的每份档案都注明来源、日期和核实状态。' },
+    ],
+    tileCta: '在 DATA 上查看相关项目',
+  },
 }
 
 const ru: HomeDictionary = {
@@ -103,6 +132,15 @@ const ru: HomeDictionary = {
     sheetText: 'указаны в каждой карточке',
   },
   footerCta: 'Расскажите, как вы хотите принять участие.',
+  sdgArch: {
+    eyebrow: '17 целей · общая основа',
+    steps: [
+      { title: 'Организации заявляют', text: 'Каждый проект на SCD-RDC DATA указывает цели, которым он способствует, по заявлению ведущей его организации.' },
+      { title: 'Вы выбираете цель', text: 'Нажмите на плитку выше, чтобы перейти к проектам, связанным с этой целью.' },
+      { title: 'Вы изучаете карточки', text: 'В каждой карточке на DATA указаны источник, дата и статус проверки.' },
+    ],
+    tileCta: 'Проекты по этой цели на DATA',
+  },
 }
 
 const ar: HomeDictionary = {
@@ -123,6 +161,15 @@ const ar: HomeDictionary = {
     sheetText: 'مذكورة في كل بطاقة مشروع',
   },
   footerCta: 'أخبرونا كيف ترغبون في المساهمة.',
+  sdgArch: {
+    eyebrow: '17 هدفًا · إطار مشترك',
+    steps: [
+      { title: 'المؤسسات تُصرّح', text: 'يُبيّن كل مشروع معروض على منصة SCD-RDC DATA الأهداف التي يسهم فيها، وفق تصريح المؤسسة التي تقوده.' },
+      { title: 'تختارون هدفًا', text: 'انقروا على أحد المربعات أعلاه للانتقال مباشرة إلى المشاريع المرتبطة بهذا الهدف.' },
+      { title: 'تطّلعون على البطاقات', text: 'تذكر كل بطاقة على DATA مصدرها وتاريخها وحالة التحقق منها.' },
+    ],
+    tileCta: 'عرض مشاريعه على منصة DATA',
+  },
 }
 
 const dictionaries: Record<Locale, HomeDictionary> = { fr, en, zh, ru, ar }

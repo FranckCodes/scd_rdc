@@ -204,11 +204,6 @@ a.card:active { transform: none; box-shadow: 0 2px 8px rgba(10, 26, 43, 0.08); }
 .governance__name { font-family: var(--scd-font-title); font-weight: 700; }
 .governance__role { font-weight: 600; color: var(--scd-navy); }
 .governance__org, .governance__desc { color: var(--scd-ink-muted); font-size: 15px; }
-.sdgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(96px, 30%), 1fr)); gap: 10px; }
-@media (min-width: 1000px) { .sdgs { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
-.sdgs a { display: block; border-radius: 6px; outline-offset: 3px; transition: transform var(--scd-dur-fast) var(--scd-ease-out), box-shadow var(--scd-dur-fast) var(--scd-ease-out); }
-.sdgs a:hover, .sdgs a:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(10, 26, 43, 0.18); }
-.sdgs img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; }
 .placeholder { margin: 0; padding: 24px; border: 1.5px dashed #9fb0bd; border-radius: var(--scd-radius-btn); color: var(--scd-ink-muted); background: var(--scd-white); }
 .news { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
 .news li { display: flex; flex-direction: column; gap: 6px; padding-top: 18px; border-top: 1px solid var(--scd-line-strong); }
@@ -504,19 +499,90 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 @keyframes scd-word-up { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes scd-hero-drift { to { transform: translateY(14%) scale(1.06); } }
 
-/* ODD : les icônes officielles entrent en vague, de gauche à droite, au rythme du défilement
-   (léger agrandissement + fondu ; l'icône elle-même n'est jamais modifiée). */
+/* ===== ODD en arche (accueil) =====
+   17 tuiles aux couleurs officielles, chacune portant l'icône ONU non modifiée.
+   Mobile : 5 colonnes, titre sous l'arche. Grand écran : 9 colonnes, titre logé dans le creux de l'arche.
+   Les positions viennent de SdgSection.tsx (--x/--y/--w/--h et --mx/--my/--mw/--mh, en % du cadre). */
+.sdg-arch { overflow-x: clip; }
+.sdg-arch__stage { position: relative; width: min(100%, 520px); margin-inline: auto; aspect-ratio: 350 / 330; }
+.sdg-arch__mark { position: absolute; left: 50%; top: 10%; width: 86%; height: auto; transform: translateX(-50%); opacity: 0.1; pointer-events: none; }
+.sdg-arch__tiles { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.sdg-arch__tiles > li { position: absolute; inset-inline-start: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); }
+.sdg-arch__tiles > li:hover, .sdg-arch__tiles > li:focus-within { z-index: 2; }
+.sdg-arch__tiles a { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 12px; background: var(--tile); outline-offset: 3px; text-decoration: none; transition: transform var(--scd-dur-fast) var(--scd-ease-out), box-shadow var(--scd-dur-fast) var(--scd-ease-out); }
+.sdg-arch__tiles img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: inherit; }
+.sdg-arch__tip { display: none; }
+.sdg-arch__head { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 28px; text-align: center; }
+.sdg-arch__pill { display: inline-flex; align-items: center; min-height: 34px; padding: 0 18px; border: 1px solid #c3ccd4; border-radius: 999px; font-family: var(--scd-font-title); font-weight: 500; font-size: 14px; color: var(--scd-ink); }
+.sdg-arch__title { margin: 0; font-family: var(--scd-font-title); font-weight: 600; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.18; letter-spacing: -0.02em; color: var(--scd-ink); }
+.sdg-arch__title span { display: block; color: #7b8896; }
+.sdg-arch__steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 28px; }
+.sdg-arch__steps > li { display: flex; flex-direction: column; gap: 12px; }
+.sdg-arch__steps p { margin: 0; font-size: 15px; line-height: 1.6; color: #44525f; }
+.sdg-arch__dots { display: flex; gap: 6px; }
+.sdg-arch__dots > span { width: 12px; height: 12px; border-radius: 3px; }
+.sdg-arch__step { display: flex; align-items: center; gap: 12px; font-family: var(--scd-font-title); font-size: 16px; color: var(--scd-ink); }
+.sdg-arch__num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eef1f4; font-weight: 700; font-size: 14px; }
+.sdg-arch__cta { display: flex; justify-content: center; margin-top: 48px; }
+.sdg-arch .btn-pill { background: var(--scd-ink); color: var(--scd-white); }
+.sdg-arch .btn-pill:hover { background: var(--scd-navy); color: var(--scd-white); }
+.sdg-arch .btn-pill__icon { background: var(--scd-yellow, #e8cf34); color: var(--scd-ink); }
+@media (max-width: 799px) {
+  .sdg-arch__steps > li { padding-bottom: 28px; border-bottom: 1px solid #e3e8ec; }
+}
+@media (min-width: 800px) {
+  .sdg-arch__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+}
+@media (min-width: 1000px) {
+  .sdg-arch__stage { width: min(100%, 1188px); aspect-ratio: 1188 / 500; }
+  .sdg-arch__mark { top: 8%; width: 54%; }
+  .sdg-arch__tiles > li { inset-inline-start: var(--x); top: var(--y); width: var(--w); height: var(--h); }
+  .sdg-arch__tiles a { border-radius: 18px; }
+  .sdg-arch__tiles a:hover, .sdg-arch__tiles a:focus-visible { transform: translateY(-8px) scale(1.05); box-shadow: 0 18px 36px rgba(10, 26, 43, 0.28); }
+  /* Le titre remonte dans le creux de l'arche (marge en % de la largeur du cadre) */
+  .sdg-arch__head { width: 56%; margin: calc(min(100%, 1188px) * -0.095) auto 0; }
+  .sdg-arch__steps { margin-top: 64px; }
+  /* Au survol ou au clavier : lien vers les projets de l'objectif */
+  .sdg-arch__tip {
+    display: inline-flex; align-items: center; gap: 6px; position: absolute; left: 50%; top: calc(100% + 12px); z-index: 3;
+    padding: 8px 14px; border-radius: 999px; background: var(--scd-ink); color: var(--scd-white); white-space: nowrap;
+    font-family: var(--scd-font-title); font-weight: 600; font-size: 13px;
+    opacity: 0; transform: translate(-50%, -4px); pointer-events: none;
+    transition: opacity var(--scd-dur-fast) var(--scd-ease-out), transform var(--scd-dur-fast) var(--scd-ease-out);
+  }
+  .sdg-arch__tiles a:hover .sdg-arch__tip, .sdg-arch__tiles a:focus-visible .sdg-arch__tip { opacity: 1; transform: translate(-50%, 0); }
+  /* Colonnes extérieures : l'étiquette s'aligne vers l'intérieur pour ne pas sortir de l'écran */
+  .sdg-arch__tiles > li[data-edge] .sdg-arch__tip { left: auto; transform: translateY(-4px); }
+  .sdg-arch__tiles > li[data-edge='start'] .sdg-arch__tip { inset-inline-start: 0; }
+  .sdg-arch__tiles > li[data-edge='end'] .sdg-arch__tip { inset-inline-end: 0; }
+  .sdg-arch__tiles > li[data-edge] a:is(:hover, :focus-visible) .sdg-arch__tip { transform: none; }
+}
+
+/* Les tuiles montent en vague depuis le centre au rythme du défilement ; le symbole, lui, ne bouge jamais. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .sdgs > li {
-      animation: scd-sdg-in linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--c, 0) * 5%) entry calc(55% + var(--c, 0) * 5%);
+    .sdg-arch__stage { view-timeline: --arch block; }
+    .sdg-arch__tiles > li {
+      animation: scd-arch-in linear both;
+      animation-timeline: --arch;
+      animation-range: cover calc(4% + var(--md, 0) * 5%) cover calc(24% + var(--md, 0) * 5%);
     }
-    .sdgs > li:focus-within { animation: none; }
+    .sdg-arch__head, .sdg-arch__steps > li {
+      animation: scd-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .sdg-arch__tiles > li:focus-within, .sdg-arch__steps > li:focus-within { animation: none; }
   }
 }
-@keyframes scd-sdg-in { from { opacity: 0; transform: translateY(24px) scale(0.86); } to { opacity: 1; transform: none; } }
+@media (min-width: 1000px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sdg-arch__tiles > li { animation-range: cover calc(4% + var(--d, 0) * 3%) cover calc(22% + var(--d, 0) * 3%); }
+    }
+  }
+}
+@keyframes scd-arch-in { from { opacity: 0; transform: translateY(48px) scale(0.9); } to { opacity: 1; transform: none; } }
 
 /* « Comment vous associer » : quatre cartes empilées, titre seul.
    Grand écran : 4 colonnes pour le titre, 8 pour le paquet ; la section reste fixe et chaque carte
