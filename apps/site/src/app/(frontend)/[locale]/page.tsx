@@ -282,7 +282,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* OBJECTIFS DE DÉVELOPPEMENT DURABLE */}
-      <SdgSection locale={locale} labels={t.sdgs} />
+      <SdgSection locale={locale} labels={t.sdgs} arch={h.sdgArch} />
 
       {/* COMITÉ DE PATRONAGE */}
       {patrons.docs.length > 0 && (
