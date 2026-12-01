@@ -45,6 +45,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 }
 
+function fontsReadyScript(locale: string) {
+  const family = locale === 'ar' ? 'Noto Sans Arabic' : locale === 'zh' ? 'Noto Sans SC' : 'Montserrat'
+  return `(function(d){var e=d.documentElement,done=0;e.classList.add('js');function go(){if(!done){done=1;e.classList.add('fonts-ready')}}setTimeout(go,1200);try{d.fonts.load('400 1em "${family}"').then(go,go)}catch(x){go()}})(document)`
+}
+
 export default async function LocaleLayout({
   children,
   params,
@@ -60,12 +65,16 @@ export default async function LocaleLayout({
   const event = await payload.findGlobal({ slug: 'event-info', locale })
 
   return (
-    <html lang={locale} dir={dirFor(locale)}>
+    // suppressHydrationWarning : le petit script ci-dessous ajoute des classes à <html> avant React
+    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href={FONT_BASE_URL} />
         {locale === 'ar' && <link rel="stylesheet" href={FONT_ARABIC_URL} />}
         {locale === 'zh' && <link rel="stylesheet" href={FONT_CHINESE_URL} />}
+        {/* Animation d'arrivée de l'accueil : elle attend la police des titres (au plus 1,2 s),
+            sinon les mots sauteraient de place au moment où la police arrive. Sans JavaScript : rien n'est masqué. */}
+        <script dangerouslySetInnerHTML={{ __html: fontsReadyScript(locale) }} />
       </head>
       <body>
         <a className="skip-link" href="#contenu">

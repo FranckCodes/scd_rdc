@@ -468,7 +468,8 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 .hero-d__secondary:hover { color: var(--scd-white); text-decoration: underline; text-decoration-color: var(--scd-yellow); text-underline-offset: 6px; }
 .hero-d__foot { display: flex; flex-direction: column; gap: 10px; padding-block: 40px 20px; }
 .hero-d__infos { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
-.hero-d__infos > div { padding: 14px 20px; border-radius: 14px; background: rgba(10, 26, 43, 0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Pas de flou d'arrière-plan : combiné au fondu d'arrivée, Chrome l'applique d'un coup à la fin (petit « claquement ») */
+.hero-d__infos > div { padding: 14px 20px; border-radius: 14px; background: rgba(10, 26, 43, 0.66); }
 .hero-d__infos dt { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
 .hero-d__infos dd { margin: 0; font-family: var(--scd-font-title); font-weight: 700; font-size: 17px; }
 .hero-d .muted { color: rgba(255, 255, 255, 0.88); font-weight: 500; font-size: 13px; }
@@ -496,6 +497,10 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
     .hero-d__photo { animation: scd-hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
   }
 }
+/* Tant que la police des titres n'est pas arrivée (1,2 s au plus), l'animation d'arrivée attend sur sa première image */
+.js:not(.fonts-ready) .hero-d :is(.hero-d__word > span, .hero-d__main > .eyebrow, .hero-d__lead, .countdown, .hero-d__actions, .hero-d__infos > div, .hero-d__credit) {
+  animation-play-state: paused;
+}
 @keyframes scd-word-up { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes scd-hero-drift { to { transform: translateY(14%) scale(1.06); } }
 
@@ -512,6 +517,56 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
   }
 }
 @keyframes scd-sdg-in { from { opacity: 0; transform: translateY(24px) scale(0.86); } to { opacity: 1; transform: none; } }
+
+/* « Comment vous associer » : quatre cartes empilées, titre seul.
+   Grand écran : 4 colonnes pour le titre, 8 pour le paquet ; la section reste fixe et chaque carte
+   arrive de la droite (JS, QuickCards.tsx). Petit écran : cartes l'une sous l'autre, glissement CSS. */
+.quickstack-section { overflow-x: clip; background: var(--scd-surface); }
+.quickstack { display: flex; flex-direction: column; gap: 28px; padding-block: clamp(64px, 8vw, 110px); }
+.quickstack__title { margin: 0; }
+.quickstack__cards { --card-h: 240px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quickstack__card { position: relative; border-radius: 22px; background: var(--scd-navy); color: var(--scd-white); box-shadow: 0 -6px 28px rgba(10, 26, 43, 0.14); }
+.quickstack__card:nth-child(2) { background: var(--scd-sky); color: var(--scd-ink); }
+.quickstack__card:nth-child(3) { background: var(--scd-green); color: var(--scd-ink); }
+.quickstack__card:nth-child(4) { background: var(--scd-yellow); color: var(--scd-ink); }
+.quickstack__link {
+  position: relative; overflow: hidden; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;
+  min-height: 132px; height: 100%; padding: 24px 28px; border-radius: inherit; color: inherit; text-decoration: none;
+}
+.quickstack__link:hover { color: inherit; }
+.quickstack__link:focus-visible { outline: 3px solid var(--scd-ink); outline-offset: -6px; }
+.quickstack__card:first-child .quickstack__link:focus-visible { outline-color: var(--scd-yellow); }
+.quickstack__label { position: relative; z-index: 1; font-family: var(--scd-font-title); font-weight: 600; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -0.015em; }
+/* Grand numéro en filigrane, en bas de la carte */
+.quickstack__num {
+  position: absolute; inset-inline-end: 24px; bottom: -0.18em; font-family: var(--scd-font-title); font-weight: 300;
+  font-size: clamp(96px, 11vw, 150px); line-height: 1; letter-spacing: -0.05em; opacity: 0.22; pointer-events: none;
+}
+.quickstack__arrow {
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  border-radius: 50%; background: var(--scd-white); color: var(--scd-ink);
+  transition: transform var(--scd-dur-fast) var(--scd-ease-out);
+}
+.quickstack__arrow svg { transform: scaleX(var(--scd-dir)); }
+.quickstack__link:hover .quickstack__arrow, .quickstack__link:focus-visible .quickstack__arrow { transform: translate(calc(var(--scd-dir) * 3px), -3px); }
+@media (min-width: 1000px) {
+  .quickstack { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: start; }
+  .quickstack__title { grid-column: 1 / span 4; }
+  .quickstack__cards { grid-column: 5 / span 8; display: block; position: relative; height: calc(var(--card-h) + 3 * 76px); }
+  .quickstack__card { position: absolute; inset-inline: 0; top: 0; height: var(--card-h); transform: translateY(var(--y, 0)); will-change: transform, opacity; backface-visibility: hidden; }
+  /* Section fixe pendant la traversée : environ 80 % d'écran de défilement par carte */
+  .quickstack-track[data-pinned] { height: calc(100vh + 3 * 80vh); }
+  .quickstack-track[data-pinned] .quickstack { position: sticky; top: max(24px, calc(50vh - 300px)); }
+}
+@media (max-width: 999.98px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .quickstack__card { animation: scd-card-in linear both; animation-timeline: view(); animation-range: entry 5% entry 85%; }
+      .quickstack__card:focus-within { animation: none; }
+    }
+  }
+}
+@keyframes scd-card-in { from { opacity: 0; transform: translateX(calc(var(--scd-dir) * 70%)) rotate(calc(var(--scd-dir) * 3deg)); } to { opacity: 1; transform: none; } }
 
 /* Mission : la phrase s'éclaire mot à mot au défilement */
 .mission { background: var(--scd-navy); color: var(--scd-white); }
@@ -549,8 +604,18 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 .showcase__title { flex: 1; }
 .showcase__sign::before { content: '+'; font-weight: 400; color: var(--scd-navy); }
 .showcase__item[data-open] .showcase__sign::before { content: '−'; }
-.showcase__detail { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 20px; }
-.showcase__detail[hidden] { display: none; }
+/* Description : s'ouvre et se ferme en douceur (hauteur animée via la grille 0fr → 1fr),
+   pour que les titres situés dessous glissent au lieu de sauter */
+.showcase__detail {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 520ms var(--scd-ease-in-out), opacity 240ms var(--scd-ease-out);
+}
+.showcase__item[data-open] .showcase__detail {
+  grid-template-rows: 1fr; opacity: 1;
+  transition: grid-template-rows 520ms var(--scd-ease-in-out), opacity 420ms var(--scd-ease-out) 140ms;
+}
+.showcase__detail-inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.showcase__detail-inner > :last-child { margin-bottom: 20px; }
 .showcase__detail p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--scd-ink-muted); }
 .showcase__detail-img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
 .showcase__panel { display: none; }
@@ -565,17 +630,27 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 }
 /* Scène en position absolue : next/image « fill » exige un parent relatif/absolu (le panneau est collant) */
 .showcase__stage { position: absolute; inset: 0; }
-.showcase__photo { object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms var(--scd-ease-in-out), transform 1200ms var(--scd-ease-out); }
-.showcase__photo[data-visible] { opacity: 1; transform: none; }
-.showcase__progress { position: absolute; top: 22px; inset-inline: 28px; display: flex; gap: 6px; }
+/* La nouvelle photo apparaît PAR-DESSUS l'ancienne, qui ne s'efface qu'une fois couverte
+   (sinon les deux sont à moitié transparentes et le panneau s'assombrit au milieu du fondu) */
+.showcase__photo { z-index: 0; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 0s linear 650ms, transform 0s linear 650ms; }
+.showcase__photo[data-visible] { z-index: 1; opacity: 1; transform: none; transition: opacity 600ms var(--scd-ease-in-out), transform 1200ms var(--scd-ease-out); }
+.showcase__progress { position: absolute; z-index: 2; top: 22px; inset-inline: 28px; display: flex; gap: 6px; }
 .showcase__progress span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.4); transition: background-color var(--scd-dur-base) var(--scd-ease-out); }
 .showcase__progress span[data-done] { background: var(--scd-white); }
-@media (prefers-reduced-motion: no-preference) {
-  .showcase__card { animation: scd-fade-up 450ms var(--scd-ease-out) both; }
-}
+/* Carte du panneau : une seule, opaque ; les textes des cinq composantes sont superposés dans la même case.
+   L'ancien s'efface vite, le nouveau entre juste après en montant de quelques pixels. */
 .showcase__card {
-  position: absolute; inset-inline: 28px; bottom: 28px; display: flex; flex-direction: column; gap: 10px; padding: 24px 28px;
+  position: absolute; z-index: 2; inset-inline: 28px; bottom: 28px; display: grid; padding: 24px 28px;
   border-radius: 16px; border-top: 4px solid var(--scd-navy); background: var(--scd-white); box-shadow: 0 12px 40px rgba(10, 26, 43, 0.18);
+  transition: border-top-color 400ms var(--scd-ease-in-out);
+}
+.showcase__card-body {
+  grid-area: 1 / 1; align-self: end; display: flex; flex-direction: column; gap: 10px;
+  opacity: 0; transform: translateY(10px); transition: opacity 160ms var(--scd-ease-in), transform 0s linear 160ms;
+}
+.showcase__card-body[data-visible] {
+  opacity: 1; transform: none;
+  transition: opacity 320ms var(--scd-ease-out) 150ms, transform 420ms var(--scd-ease-out) 150ms;
 }
 .showcase__card-num { font-family: var(--scd-font-title); font-weight: 700; font-size: 13px; color: var(--scd-ink-muted); }
 .showcase__card-title { font-family: var(--scd-font-title); font-weight: 700; font-size: 26px; line-height: 1.2; }
@@ -586,11 +661,50 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 .sectors-d > .stack { flex: 1.3 1 520px; min-width: 0; }
 .sectors-d h2.eyebrow { margin: 0; }
 .sectors-d__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; font-family: var(--scd-font-title); font-weight: 400; font-size: clamp(26px, 3.4vw, 48px); line-height: 1.3; letter-spacing: -0.02em; }
-.sectors-d__list li:not(:last-child)::after { content: '/'; padding-inline: 0.3em; color: #9aa6b1; }
-.sectors-d__list a { color: #5f6d79; text-decoration: none; transition: color var(--scd-dur-fast) var(--scd-ease-out); }
-.sectors-d__list a:hover, .sectors-d__list a:focus-visible { color: var(--scd-ink); text-decoration: underline; text-decoration-color: var(--scd-navy); text-decoration-thickness: 3px; text-underline-offset: 8px; }
-.sectors-d__photo { flex: 1 1 360px; position: relative; min-height: 360px; border-radius: 20px; overflow: hidden; }
+.sectors-d__list li:not(:last-child)::after { content: '/'; display: inline-block; padding-inline: 0.3em; color: #9aa6b1; }
+.sectors-d__list a { position: relative; color: var(--scd-ink); text-decoration: none; transition: opacity var(--scd-dur-base) var(--scd-ease-out); }
+/* Trait qui se dessine sous le secteur visé (de gauche à droite ; de droite à gauche en arabe) */
+.sectors-d__list a::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0.02em; height: 3px; border-radius: 2px; background: var(--scd-navy);
+  transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--scd-ease-out);
+}
+[dir='rtl'] .sectors-d__list a::after { transform-origin: right; }
+.sectors-d__list a:hover::after, .sectors-d__list a:focus-visible::after { transform: scaleX(1); }
+.sectors-d__list a:focus-visible { outline-offset: 4px; }
+/* Au survol d'un secteur, les autres s'estompent */
+.sectors-d__list:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { opacity: 0.35; }
+
+.sectors-d__photo { flex: 1 1 360px; position: relative; min-height: 380px; margin: 0; border-radius: 20px; overflow: hidden; }
 .sectors-d__photo img { object-fit: cover; }
+.sectors-d__caption {
+  position: absolute; inset-inline: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 16px; padding: 10px 16px; border-radius: 12px; background: rgba(10, 26, 43, 0.78); color: var(--scd-white);
+}
+.sectors-d__caption-name { font-family: var(--scd-font-title); font-weight: 700; font-size: 18px; }
+.sectors-d__caption-link { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; color: var(--scd-yellow); font-family: var(--scd-font-title); font-weight: 700; text-decoration: none; }
+.sectors-d__caption-link:hover { color: var(--scd-yellow); text-decoration: underline; text-underline-offset: 5px; }
+.sectors-d__caption-link:focus-visible { outline-color: var(--scd-yellow); }
+
+/* Au défilement : les secteurs s'allument un par un, les barres pivotent en apparaissant, la photo glisse dans son cadre.
+   Navigateur ancien ou « Réduire les animations » : tout est allumé, rien ne bouge. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sectors-d__list { view-timeline: --sectors block; }
+    .sectors-d__list a {
+      animation: scd-sector-on linear both; animation-timeline: --sectors;
+      animation-range: cover calc(6% + var(--i, 0) * 3%) cover calc(12% + var(--i, 0) * 3%);
+    }
+    .sectors-d__list li:not(:last-child)::after {
+      animation: scd-slash-in linear both; animation-timeline: --sectors;
+      animation-range: cover calc(8% + var(--i, 0) * 3%) cover calc(14% + var(--i, 0) * 3%);
+    }
+    .sectors-d__photo img { animation: scd-photo-drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .sectors-d__caption-name { animation: scd-fade-up 320ms var(--scd-ease-out) both; }
+  }
+}
+@keyframes scd-sector-on { from { color: #c3ccd4; } to { color: var(--scd-ink); } }
+@keyframes scd-slash-in { from { opacity: 0; transform: rotate(calc(var(--scd-dir) * -35deg)) translateY(0.15em); } to { opacity: 1; transform: none; } }
+@keyframes scd-photo-drift { from { transform: translateY(-6%) scale(1.14); } to { transform: translateY(6%) scale(1.14); } }
 
 /* Bloc DATA sombre */
 .section--flush-top { padding-top: 0; }

@@ -21,7 +21,6 @@ export function ComponentsShowcase({ items, more }: { items: ShowcaseItem[]; mor
   const baseId = useId()
   const trackRef = useRef<HTMLDivElement>(null)
   const shown = active < 0 ? 0 : active
-  const current = items[shown]
 
   // Défilement → composante active (grand écran seulement)
   useEffect(() => {
@@ -85,12 +84,16 @@ export function ComponentsShowcase({ items, more }: { items: ShowcaseItem[]; mor
                   <span className="showcase__title">{item.title}</span>
                   <span className="showcase__sign" aria-hidden="true" />
                 </button>
-                <div id={panelId} className="showcase__detail" hidden={!open}>
-                  <Image className="showcase__detail-img" src={item.image} alt="" width={800} height={533} sizes="100vw" />
-                  <p>{item.text}</p>
-                  <Link className="link-arrow" href={item.href}>
-                    {more} <Arrow />
-                  </Link>
+                {/* Toujours présent pour pouvoir s'ouvrir et se fermer en douceur (hauteur animée en CSS) ;
+                    fermé, il est inerte : ni lu, ni atteignable au clavier */}
+                <div id={panelId} className="showcase__detail" inert={!open}>
+                  <div className="showcase__detail-inner">
+                    <Image className="showcase__detail-img" src={item.image} alt="" width={800} height={533} sizes="100vw" />
+                    <p>{item.text}</p>
+                    <Link className="link-arrow" href={item.href}>
+                      {more} <Arrow />
+                    </Link>
+                  </div>
                 </div>
               </li>
             )
@@ -111,13 +114,17 @@ export function ComponentsShowcase({ items, more }: { items: ShowcaseItem[]; mor
                 sizes="(max-width: 1000px) 0px, 50vw"
               />
             ))}
-            {current && (
-              <div key={shown} className="showcase__card" style={{ borderTopColor: current.color }}>
-                <span className="showcase__card-num">0{shown + 1}</span>
-                <span className="showcase__card-title">{current.title}</span>
-                <span className="showcase__card-text">{current.text}</span>
-              </div>
-            )}
+            {/* Une seule carte blanche, toujours là ; seuls ses textes changent :
+                l'ancien s'efface, puis le nouveau monte (jamais deux textes l'un sur l'autre) */}
+            <div className="showcase__card" style={{ borderTopColor: items[shown]?.color }}>
+              {items.map((item, i) => (
+                <div key={item.title} className="showcase__card-body" data-visible={i === shown || undefined}>
+                  <span className="showcase__card-num">0{i + 1}</span>
+                  <span className="showcase__card-title">{item.title}</span>
+                  <span className="showcase__card-text">{item.text}</span>
+                </div>
+              ))}
+            </div>
             {/* Avancement : une graduation par composante */}
             <div className="showcase__progress">
               {items.map((item, i) => (

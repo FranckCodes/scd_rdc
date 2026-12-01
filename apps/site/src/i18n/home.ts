@@ -13,6 +13,8 @@ export type HomeDictionary = {
   more: string
   sectorsEyebrow: string
   sectorsText: string
+  /** Légende de la photo des secteurs : lien vers les projets du secteur visé */
+  sectorsCta: string
   figures: { provinces: string; sdgs: string; sample: string; sheet: string; sheetText: string }
   footerCta: string
 }
@@ -28,6 +30,7 @@ const fr: HomeDictionary = {
   more: 'En savoir plus',
   sectorsEyebrow: 'Neuf secteurs, dix-sept ODD',
   sectorsText: 'Choisissez un secteur pour voir ses projets sur SCD-RDC DATA.',
+  sectorsCta: 'Voir ses projets sur DATA',
   figures: {
     provinces: 'provinces sur la carte',
     sdgs: 'objectifs de développement durable',
@@ -49,6 +52,7 @@ const en: HomeDictionary = {
   more: 'Learn more',
   sectorsEyebrow: 'Nine sectors, seventeen SDGs',
   sectorsText: 'Choose a sector to see its projects on SCD-RDC DATA.',
+  sectorsCta: 'See its projects on DATA',
   figures: {
     provinces: 'provinces on the map',
     sdgs: 'Sustainable Development Goals',
@@ -68,6 +72,7 @@ const zh: HomeDictionary = {
   more: '了解更多',
   sectorsEyebrow: '九大领域，十七项可持续发展目标',
   sectorsText: '选择一个领域，在 SCD-RDC DATA 上查看相关项目。',
+  sectorsCta: '在 DATA 上查看相关项目',
   figures: {
     provinces: '个省份上图',
     sdgs: '项可持续发展目标',
@@ -89,6 +94,7 @@ const ru: HomeDictionary = {
   more: 'Подробнее',
   sectorsEyebrow: 'Девять секторов, семнадцать ЦУР',
   sectorsText: 'Выберите сектор, чтобы увидеть его проекты на SCD-RDC DATA.',
+  sectorsCta: 'Проекты сектора на DATA',
   figures: {
     provinces: 'провинций на карте',
     sdgs: 'целей устойчивого развития',
@@ -108,6 +114,7 @@ const ar: HomeDictionary = {
   more: 'اعرف المزيد',
   sectorsEyebrow: 'تسعة قطاعات، سبعة عشر هدفًا للتنمية المستدامة',
   sectorsText: 'اختر قطاعًا لعرض مشاريعه على منصة SCD-RDC DATA.',
+  sectorsCta: 'عرض مشاريعه على منصة DATA',
   figures: {
     provinces: 'مقاطعة على الخريطة',
     sdgs: 'هدفًا للتنمية المستدامة',

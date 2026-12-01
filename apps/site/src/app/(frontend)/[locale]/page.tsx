@@ -11,7 +11,9 @@ import { Countdown } from '@/components/Countdown'
 import { CountUp } from '@/components/CountUp'
 import { MissionReveal } from '@/components/MissionReveal'
 import { notOrganiserWhere, Organisers } from '@/components/Organisers'
+import { QuickCards } from '@/components/QuickCards'
 import { SdgSection } from '@/components/SdgSection'
+import { SectorsShowcase } from '@/components/SectorsShowcase'
 import { VideoPlayer } from '@/components/VideoPlayer'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -20,7 +22,7 @@ import { getPageDictionary } from '@/i18n/pages'
 import { componentKeys, sectorKeys, sectorLabel } from '@/i18n/sectors'
 import { dataUrl } from '@/lib/data-url'
 import { eventPhase } from '@/lib/event-time'
-import { segmentWords } from '@/lib/words'
+import { segmentWordGroups } from '@/lib/words'
 
 // Une photo de terrain par composante (illustration, non contractuelle)
 const componentImages = ['/images/masina.jpg', '/images/port.jpg', '/images/yambendu.jpg', '/images/yaligimba.jpg', '/images/masina.jpg']
@@ -108,7 +110,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </span>
           {/* Titre : chaque mot monte de derrière un cache au chargement (voir .hero-d__word) */}
           <h1 className="hero-d__title">
-            {segmentWords(t.hero.titleLight + t.hero.titleBold, locale).map((w, i) =>
+            {segmentWordGroups(t.hero.titleLight + t.hero.titleBold, locale).map((w, i) =>
               w.trim() ? (
                 <span key={i} className="hero-d__word">
                   <span style={{ '--i': i } as React.CSSProperties}>{w}</span>
@@ -175,25 +177,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <MissionReveal locale={locale} text={h.mission} closing={h.missionClosing} />
 
       {/* QUATRE ACCÈS DIRECTS (analyse, étape 2) */}
-      <section className="section section--tight" aria-labelledby="quick-title">
-        <div className="container stack">
-          <h2 className="h2" id="quick-title">
-            <strong>{t.quick.title}</strong>
-          </h2>
-          <ul className="quick">
-            {t.quick.items.map((item, i) => (
-              <li key={item.label}>
-                <Link className="quick__link" href={quickHrefs[i]}>
-                  <span className="quick__label">
-                    {item.label} <Arrow />
-                  </span>
-                  <span className="quick__text">{item.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <QuickCards
+        title={t.quick.title}
+        items={t.quick.items.map((item, i) => ({ label: item.label, text: item.text, href: quickHrefs[i] }))}
+      />
 
       {film && (
         <section className="section" aria-labelledby="film-title">
@@ -238,24 +225,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* SECTEURS EN GRAND : chacun mène à ses fiches sur DATA */}
       <section className="section" aria-labelledby="sectors-title">
-        <div className="container sectors-d">
-          <div className="stack">
-            <h2 className="eyebrow" id="sectors-title">
-              {h.sectorsEyebrow}
-            </h2>
-            <ul className="sectors-d__list">
-              {sectorKeys.map((key) => (
-                <li key={key}>
-                  <a href={dataUrl(locale, `/?secteur=${key}`)}>{sectorLabel(key, locale)}</a>
-                </li>
-              ))}
-            </ul>
-            <p className="text-muted">{h.sectorsText}</p>
-          </div>
-          <div className="sectors-d__photo">
-            <Image src="/images/port.jpg" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" />
-          </div>
-        </div>
+        <SectorsShowcase
+          eyebrow={h.sectorsEyebrow}
+          text={h.sectorsText}
+          cta={h.sectorsCta}
+          items={sectorKeys.map((key) => ({ key, label: sectorLabel(key, locale), href: dataUrl(locale, `/?secteur=${key}`) }))}
+        />
       </section>
 
       {/* SCD-RDC DATA : bloc sombre, chiffres réels uniquement */}
