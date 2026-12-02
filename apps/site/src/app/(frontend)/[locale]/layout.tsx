@@ -50,6 +50,9 @@ function fontsReadyScript(locale: string) {
   return `(function(d){var e=d.documentElement,done=0;e.classList.add('js');function go(){if(!done){done=1;e.classList.add('fonts-ready')}}setTimeout(go,1200);try{d.fonts.load('400 1em "${family}"').then(go,go)}catch(x){go()}})(document)`
 }
 
+// Mode sombre : appliqué avant le premier affichage (pas d'éclair blanc). Choix enregistré, sinon réglage de l'appareil.
+const themeScript = `(function(){var t;try{t=localStorage.getItem('scd-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()`
+
 export default async function LocaleLayout({
   children,
   params,
@@ -68,6 +71,7 @@ export default async function LocaleLayout({
     // suppressHydrationWarning : le petit script ci-dessous ajoute des classes à <html> avant React
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href={FONT_BASE_URL} />
         {locale === 'ar' && <link rel="stylesheet" href={FONT_ARABIC_URL} />}
