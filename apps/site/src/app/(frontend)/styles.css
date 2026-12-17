@@ -145,8 +145,7 @@ a:focus-visible .arrow--back { transform: translateX(calc(var(--scd-dir) * -3px)
 @media (max-width: 1239px) {
   .site-nav, .site-header__bar > .lang-switcher { display: none; }
   .mobile-menu { display: block; }
-  .site-header__logo .logo-full { display: none; }
-  .site-header__logo .logo-short { display: block; height: 40px; }
+  .site-header__logo .logo-full { display: block; height: 40px; }
 }
 
 /* Accroche */

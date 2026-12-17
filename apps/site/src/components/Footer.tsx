@@ -28,7 +28,7 @@ export function Footer({ locale, t, email, social = [] }: { locale: Locale; t: D
       </div>
       <div className="container site-footer__grid">
         <div className="site-footer__brand">
-          <Image src="/brand/logo-h-blanc.png" alt="SCD-RDC" width={159} height={48} />
+          <Image src="/brand/logo-transparent.png" alt="Semaine de la Coopération au Développement" width={159} height={48} />
           <p>{t.footer.tagline}</p>
         </div>
         <nav aria-label={t.ui.siteMap} className="site-footer__nav">
