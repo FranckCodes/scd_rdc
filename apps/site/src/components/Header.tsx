@@ -33,6 +33,9 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
         <NavLinks items={links} label={t.ui.mainNav} className="site-nav" />
 
         <LanguageSwitcher current={locale} label={t.ui.language} />
+        <Link className="site-header__cta" href={`/${locale}/participer`}>
+          {t.cta.participate}
+        </Link>
         <ThemeToggle label={t.ui.darkMode} />
 
         <MobileMenu items={links} menuLabel={t.ui.menu} navLabel={t.ui.mainNav}>

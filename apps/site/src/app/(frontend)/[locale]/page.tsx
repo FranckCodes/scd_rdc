@@ -10,6 +10,7 @@ import { ComponentsShowcase } from '@/components/ComponentsShowcase'
 import { Countdown } from '@/components/Countdown'
 import { CountUp } from '@/components/CountUp'
 import { MissionReveal } from '@/components/MissionReveal'
+import { MotifCorner } from '@/components/MotifCorner'
 import { notOrganiserWhere, Organisers } from '@/components/Organisers'
 import { QuickCards } from '@/components/QuickCards'
 import { SdgSection } from '@/components/SdgSection'
@@ -94,7 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      {/* ACCROCHE PLEIN ÉCRAN (direction D) : l'en-tête se pose sur la photo (voir styles.css, .hero-d) */}
+      {/* ACCROCHE (direction A) : photo plein cadre, panneau bleu, coin du motif jaune, vague (voir styles.css, .hero-d) */}
       <section className="hero-d">
         <Image
           className="hero-d__photo"
@@ -104,7 +105,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           sizes="100vw"
           priority
         />
+        <MotifCorner />
         <div className="container hero-d__main">
+          <div className="hero-d__panel">
           <span className="eyebrow eyebrow--light">
             {t.hero.eyebrow} · {event.city} · {event.dates}
           </span>
@@ -144,6 +147,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {t.cta.programme} <Arrow />
             </Link>
           </div>
+          </div>
         </div>
 
         {/* INFOS CLÉS */}
@@ -171,6 +175,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </dl>
           <span className="hero-d__credit">{h.photoCredit}</span>
         </div>
+        <svg className="hero-d__wave" aria-hidden="true" viewBox="0 0 1440 70" preserveAspectRatio="none">
+          <path d="M0 46 C 240 8, 480 8, 720 38 S 1200 78, 1440 30 L1440 70 L0 70 Z" />
+        </svg>
       </section>
 
       {/* MISSION RÉVÉLÉE AU DÉFILEMENT */}

@@ -449,8 +449,6 @@ ul.cards { list-style: none; margin: 0; padding: 0; }
 .btn-pill__icon svg { transform: scaleX(var(--scd-dir)); transition: transform var(--scd-dur-fast) var(--scd-ease-out); }
 .btn-pill:hover .btn-pill__icon svg { transform: scaleX(var(--scd-dir)) translate(1px, -1px); }
 
-/* L'en-tête se pose sur la photo de l'accueil (navigateurs récents ; sinon il reste bleu au-dessus) */
-body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-index: 5; background: transparent; border-bottom-color: rgba(255, 255, 255, 0.18); }
 
 .hero-d {
   position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column;
@@ -497,7 +495,7 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
 .hero-d__word > span { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-d__word > span { animation: scd-word-up 700ms var(--scd-ease-out) both; animation-delay: calc(80ms + var(--i) * 26ms); }
-  .hero-d__main > .eyebrow { animation: scd-fade-up 500ms var(--scd-ease-out) both; }
+  .hero-d__panel > .eyebrow { animation: scd-fade-up 500ms var(--scd-ease-out) both; }
   .hero-d__lead { animation: scd-fade-up 600ms var(--scd-ease-out) 520ms both; }
   .hero-d .countdown { animation: scd-fade-up 600ms var(--scd-ease-out) 600ms both; }
   .hero-d__actions { animation: scd-fade-up 600ms var(--scd-ease-out) 660ms both; }
@@ -510,7 +508,7 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
   }
 }
 /* Tant que la police des titres n'est pas arrivée (1,2 s au plus), l'animation d'arrivée attend sur sa première image */
-.js:not(.fonts-ready) .hero-d :is(.hero-d__word > span, .hero-d__main > .eyebrow, .hero-d__lead, .countdown, .hero-d__actions, .hero-d__infos > div, .hero-d__credit) {
+.js:not(.fonts-ready) .hero-d :is(.hero-d__word > span, .hero-d__panel > .eyebrow, .hero-d__lead, .countdown, .hero-d__actions, .hero-d__infos > div, .hero-d__credit) {
   animation-play-state: paused;
 }
 @keyframes scd-word-up { from { transform: translateY(105%); } to { transform: none; } }
@@ -961,4 +959,70 @@ body:has(.hero-d) .site-header { position: absolute; inset-inline: 0; top: 0; z-
   [data-theme='dark'] .sdg-arch .btn-pill { background: var(--scd-white); color: var(--scd-ink); }
   [data-theme='dark'] .sdg-arch .btn-pill:hover { background: #e6f7fd; color: var(--scd-ink); }
   [data-theme='dark'] .sdg-arch__tip { background: var(--scd-white); color: var(--scd-ink); }
+}
+
+/* ===== Direction A (adoptée le 18 décembre 2026) : en-tête clair, accroche en photo avec panneau bleu, pied de page gris =====
+   Ces règles viennent en dernier et remplacent celles de la direction D pour l'en-tête, l'accroche et le pied de page. */
+
+/* En-tête clair : le logo officiel en couleur se pose sur du blanc, y compris en mode sombre (logo jamais recoloré) */
+.site-header { background: #ffffff; color: var(--scd-ink); border-bottom: 1px solid #e3e8ec; }
+.site-header :focus-visible { outline-color: var(--scd-navy); }
+.site-nav a, .site-header__bar > .lang-switcher a { color: var(--scd-ink); }
+.site-nav a:hover { color: var(--scd-navy); text-decoration-color: var(--scd-yellow); }
+.site-nav a[aria-current='page'] { color: var(--scd-navy); }
+.site-header__bar > .lang-switcher a:hover { color: var(--scd-navy); }
+.site-header .theme-toggle { color: var(--scd-ink); }
+.site-header .theme-toggle:hover { background: rgba(1, 112, 191, 0.08); }
+.mobile-menu summary { background: var(--scd-navy); color: var(--scd-white); }
+.mobile-menu summary:hover { background: var(--scd-navy-hover); }
+.mobile-menu__panel { border-top: 0; }
+.mobile-menu__panel :focus-visible { outline-color: var(--scd-yellow); }
+.site-header__cta {
+  flex: none; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 22px; border-radius: 999px;
+  background: var(--scd-navy); color: var(--scd-white); text-decoration: none; font-family: var(--scd-font-title); font-weight: 700; font-size: 14px;
+  transition: background-color var(--scd-dur-fast) var(--scd-ease-out);
+}
+.site-header__cta:hover { background: var(--scd-navy-hover); color: var(--scd-white); }
+/* Grand écran : menu sur une seule ligne ; le bouton « Participer » n'apparaît que s'il reste la place */
+@media (min-width: 1240px) {
+  .site-header__bar { column-gap: 20px; }
+  .site-header__logo img { height: 50px; }
+  .site-nav { flex-wrap: nowrap; column-gap: 18px; white-space: nowrap; }
+  .site-header__bar > .lang-switcher { flex-wrap: nowrap; column-gap: 10px; }
+}
+@media (max-width: 1599px) { .site-header__cta { display: none; } }
+
+/* Accroche : photo plein cadre, coin bleu au motif jaune, panneau bleu opaque (contraste garanti), vague en bas */
+.hero-d { min-height: 0; background: var(--scd-ink); }
+.hero-d::before { content: none; }
+.hero-d__main { align-items: flex-start; text-align: start; padding-top: clamp(64px, 7vw, 96px); }
+.hero-d__panel {
+  max-width: 760px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+  background: var(--scd-band); border-radius: clamp(20px, 2.4vw, 28px); padding: clamp(24px, 3.4vw, 44px);
+}
+.hero-d__panel > .eyebrow { border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 16px; padding: 7px 14px; letter-spacing: 0.06em; font-size: 12px; }
+.hero-d__title { font-weight: 800; font-size: clamp(32px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -0.01em; }
+.hero-d .countdown { align-self: flex-start; }
+.hero-d__actions { justify-content: flex-start; }
+.hero-d__foot { padding-block: 32px clamp(48px, 6vw, 84px); }
+.motif-corner {
+  position: absolute; z-index: -1; top: 0; inset-inline-end: 0; overflow: hidden;
+  width: clamp(150px, 28vw, 400px); height: clamp(52px, 13vw, 190px);
+  background: var(--scd-band); border-end-start-radius: clamp(20px, 3vw, 40px);
+}
+.motif-corner svg { display: block; }
+.hero-d__wave { position: absolute; z-index: -1; inset-inline: 0; bottom: -1px; width: 100%; height: clamp(32px, 5vw, 70px); fill: var(--scd-surface); }
+[dir='rtl'] .hero-d__wave { transform: scaleX(-1); }
+
+/* Pied de page gris clair ; l'appel à contribuer devient un bandeau bleu arrondi */
+.site-footer { background: var(--scd-surface-alt); color: var(--scd-text); }
+.site-footer a { color: var(--scd-accent); }
+.site-footer a:hover { color: var(--scd-accent-hover); }
+.site-footer :focus-visible { outline-color: var(--scd-accent); }
+.site-footer__brand p { color: var(--scd-text-dim); }
+.site-footer__legal { border-top-color: var(--scd-line); color: var(--scd-text-dim); }
+.site-footer__cta { background: var(--scd-band); color: var(--scd-white); border-radius: clamp(20px, 2.4vw, 28px); padding: clamp(28px, 4vw, 48px); border-bottom: 0; }
+.site-footer__cta :focus-visible { outline-color: var(--scd-yellow); }
+@media screen {
+  [data-theme='dark'] .site-footer__brand img { background: #ffffff; padding: 8px 12px; border-radius: 10px; box-sizing: content-box; }
 }
