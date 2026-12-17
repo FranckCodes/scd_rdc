@@ -1026,3 +1026,34 @@ ul.cards { list-style: none; margin: 0; padding: 0; }
 @media screen {
   [data-theme='dark'] .site-footer__brand img { background: #ffffff; padding: 8px 12px; border-radius: 10px; box-sizing: content-box; }
 }
+
+/* Accueil, direction A : la mission devient une citation sur fond gris clair (le bleu est réservé
+   au panneau de l'accroche et au bandeau d'appel) ; les catégories de partenaires deviennent des cartes à liseré coloré. */
+.mission { background: var(--scd-surface-alt); color: var(--scd-text); }
+.mission__inner { position: relative; }
+.mission__inner::before {
+  content: '“' / ''; display: block; margin-bottom: 8px; font-family: var(--scd-font-title); font-weight: 800;
+  font-size: clamp(64px, 8vw, 110px); line-height: 0.6; color: var(--scd-yellow);
+}
+.mission__text { font-weight: 600; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mission__word { color: rgb(10 26 43 / 0.28); }
+    [data-theme='dark'] .mission__word { color: rgb(233 239 245 / 0.3); }
+  }
+}
+@keyframes scd-mission-word { to { color: var(--scd-text); } }
+
+.sought .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.sought .tiers li { background: var(--scd-card); border: 1px solid var(--scd-line); border-inline-start-width: 1px; border-top: 4px solid var(--scd-navy); border-radius: 12px; padding: 20px 22px; }
+.sought .tiers li:nth-child(2) { border-top-color: var(--scd-green); }
+.sought .tiers li:nth-child(3) { border-top-color: var(--scd-yellow); }
+.sought .tiers li:nth-child(4) { border-top-color: var(--scd-sky); }
+.sought .tiers li > a { min-height: 44px; display: flex; align-items: center; }
+
+/* État vide : encadré en pointillés avec une pastille « i », comme sur la maquette */
+.placeholder { display: flex; align-items: center; gap: 14px; border-width: 2px; border-color: #b9c6d1; border-radius: 12px; }
+.placeholder::before {
+  content: 'i' / ''; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 1.8px solid var(--scd-accent); border-radius: 50%; color: var(--scd-accent); font-family: var(--scd-font-title); font-weight: 700; font-size: 13px;
+}
