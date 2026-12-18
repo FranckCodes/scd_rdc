@@ -133,3 +133,19 @@ html { scroll-padding-top: 96px; }
   .maquette-menu:not([hidden]) { transition: opacity 250ms ease-out, transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
   @starting-style { .maquette-menu:not([hidden]) { opacity: 0; transform: translateY(-16px); } }
 }
+
+/* Animations — phase 5 : transitions entre pages.
+   Les liens du site chargent une nouvelle page : le navigateur fait un fondu enchaîné entre l'ancienne
+   et la nouvelle, tandis que la barre de navigation reste immobile (elle a son propre nom de transition).
+   Navigateurs sans cette fonction : changement de page normal. Mouvements réduits : pas de fondu. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .maquette > div > header { view-transition-name: entete; }
+  ::view-transition-old(root) { animation: 220ms ease-in both page-sort; }
+  ::view-transition-new(root) { animation: 380ms 60ms ease-out both page-entre; }
+  ::view-transition-group(entete) { animation: none; }
+  ::view-transition-old(entete) { display: none; }
+  ::view-transition-new(entete) { animation: none; }
+}
+@keyframes page-sort { to { opacity: 0; } }
+@keyframes page-entre { from { opacity: 0; transform: translateY(12px); } }
