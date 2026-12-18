@@ -182,6 +182,9 @@ def body_of(path, suffix, module=''):
                '<a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © '
                '<a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>', s)
     s = fix_links(s)
+    # Animations, phase 3 : flèches des liens isolées pour glisser au survol (styles.css, [data-fleche])
+    s = re.sub(r'\s?([→↗])</a>', lambda m: f' <span data-fleche="{"diag" if m.group(1) == "↗" else ""}" aria-hidden="true">{m.group(1)}</span></a>', s)
+    s = re.sub(r'<span aria-hidden="true">([→↗])</span>', lambda m: f'<span data-fleche="{"diag" if m.group(1) == "↗" else ""}" aria-hidden="true">{m.group(1)}</span>', s)
     # Icônes d'illustration au-dessus du titre des cartes (demande du 18/12/2026)
     for titre, nom in icones.ICONES.get(module, {}).items():
         s, n = re.subn(r'(<(?:div|a|article)\b[^>]*>\s*)(<(h3|strong)\b[^>]*>' + re.escape(titre) + r'</\3>)',

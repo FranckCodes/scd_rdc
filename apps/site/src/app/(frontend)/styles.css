@@ -91,3 +91,45 @@ html { scroll-padding-top: 96px; }
 @keyframes heros-coin { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 @keyframes heros-trait { to { stroke-dashoffset: 0; } }
 @keyframes heros-point { from { opacity: 0; } to { opacity: 1; } }
+
+/* Animations — phase 3 : interactions (survol à la souris et focus au clavier).
+   Seuls les éléments cliquables réagissent ; les couleurs de la maquette ne changent pas. */
+[data-fleche] { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Flèches des liens et boutons : glissent vers la droite (↗ en diagonale) */
+  [data-fleche] { transition: transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  a:hover > [data-fleche], a:focus-visible > [data-fleche] { transform: translateX(4px); }
+  a:hover > [data-fleche="diag"], a:focus-visible > [data-fleche="diag"] { transform: translate(2px, -2px); }
+
+  /* Boutons en pilule : légère montée et ombre */
+  .maquette section a[style*="999px"], .maquette-menu a[style*="999px"] {
+    transition: opacity 700ms ease-out calc(var(--reveal-i, 0) * 90ms), transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .maquette section a[style*="999px"]:hover, .maquette section a[style*="999px"]:focus-visible,
+  .maquette-menu a[style*="999px"]:hover {
+    transform: translateY(-2px); box-shadow: 0 8px 18px rgba(10, 26, 43, 0.18);
+  }
+
+  /* Cartes cliquables : se soulèvent avec une ombre */
+  .maquette section a[style*="border-radius"]:not([style*="999px"]) {
+    /* le fondu d'apparition (phase 1) est conservé ; le survol réagit sans délai */
+    transition: opacity 700ms ease-out calc(var(--reveal-i, 0) * 90ms), transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 250ms ease-out;
+  }
+  .maquette section a[style*="border-radius"]:not([style*="999px"]):hover,
+  .maquette section a[style*="border-radius"]:not([style*="999px"]):focus-visible {
+    transform: translateY(-4px); box-shadow: 0 14px 30px rgba(10, 26, 43, 0.14);
+  }
+
+  /* Menu principal (ordinateur) : le soulignement jaune s'étire sous la rubrique survolée */
+  .maquette header nav a:not([aria-current]) { position: relative; }
+  .maquette header nav a:not([aria-current])::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; background: #e8cf34;
+    transform: scaleX(0); transform-origin: left; transition: transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .maquette header nav a:not([aria-current]):hover::after,
+  .maquette header nav a:not([aria-current]):focus-visible::after { transform: scaleX(1); }
+
+  /* Menu mobile : glisse depuis le haut à l'ouverture */
+  .maquette-menu:not([hidden]) { transition: opacity 250ms ease-out, transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @starting-style { .maquette-menu:not([hidden]) { opacity: 0; transform: translateY(-16px); } }
+}

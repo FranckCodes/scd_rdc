@@ -29,7 +29,7 @@ export const desktop = `<div style="width: 100%; font-family: Raleway, system-ui
       <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.06; letter-spacing: -0.01em">Coopérer pour développer, rendre compte pour transformer.</h1>
       <p style="margin: 0; max-width: 560px; font-size: 19px; line-height: 1.5">Coopération au développement en RDC : transparence, redevabilité et résultats au service des populations.</p>
       <div style="display: flex; gap: 14px; flex-wrap: wrap">
-        <a href="/fr/participer/formulaire" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; background: #ffffff; color: #014f86; text-decoration: none; border-radius: 999px; padding: 16px 28px">Manifester son intérêt →</a>
+        <a href="/fr/participer/formulaire" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; background: #ffffff; color: #014f86; text-decoration: none; border-radius: 999px; padding: 16px 28px">Manifester son intérêt <span data-fleche="" aria-hidden="true">→</span></a>
         <a href="/fr/programme" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 15px 27px; border: 1px solid #ffffff">Voir le programme</a>
       </div>
      </div>
@@ -80,7 +80,7 @@ export const desktop = `<div style="width: 100%; font-family: Raleway, system-ui
           <span style="border: 1px solid #0170bf; color: #014f86; border-radius: 999px; padding: 6px 12px">Redevabilité</span>
           <span style="border: 1px solid #0170bf; color: #014f86; border-radius: 999px; padding: 6px 12px">Partenariats</span>
         </div>
-        <a href="/fr/a-propos" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #0170bf; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 14px 24px">En savoir plus →</a>
+        <a href="/fr/a-propos" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #0170bf; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 14px 24px">En savoir plus <span data-fleche="" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -134,7 +134,7 @@ export const desktop = `<div style="width: 100%; font-family: Raleway, system-ui
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #63c6f3">SCD-RDC DATA · VERSION PILOTE</span>
         <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 300; font-size: 40px; line-height: 1.15">Qui finance quoi, où, <strong style="font-weight: 800">pour qui ?</strong></h2>
         <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #c9d4de">Le portefeuille de la coopération, province par province. Fiches sourcées, datées et validées.</p>
-        <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px 24px">Découvrir la plateforme →</a>
+        <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px 24px">Découvrir la plateforme <span data-fleche="" aria-hidden="true">→</span></a>
       </div>
       <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px"><img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain"><figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : <a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © <a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>
     </div>
@@ -182,7 +182,7 @@ export const mobile = `<div style="width: 100%; font-family: Raleway, system-ui,
         
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px; width: 100%">
-        <a href="/fr/participer/formulaire" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; background: #ffffff; color: #014f86; text-decoration: none; border-radius: 999px; padding: 15px; text-align: center">Manifester son intérêt →</a>
+        <a href="/fr/participer/formulaire" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; background: #ffffff; color: #014f86; text-decoration: none; border-radius: 999px; padding: 15px; text-align: center">Manifester son intérêt <span data-fleche="" aria-hidden="true">→</span></a>
         <a href="/fr/programme" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 14px; border: 1px solid #ffffff; text-align: center">Voir le programme</a>
       </div>
     </div>
@@ -212,7 +212,7 @@ export const mobile = `<div style="width: 100%; font-family: Raleway, system-ui,
     <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #0170bf">À PROPOS</span>
     <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15">Rendre la coopération plus lisible</h2>
     <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #44525f">La SCD-RDC entend contribuer à une meilleure lisibilité de la coopération, à un dialogue renforcé entre les parties prenantes et à une valorisation plus accessible des résultats.</p>
-    <a href="/fr/a-propos" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #0170bf; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 14px 22px">En savoir plus →</a>
+    <a href="/fr/a-propos" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #0170bf; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 14px 22px">En savoir plus <span data-fleche="" aria-hidden="true">→</span></a>
   </section>
 
   <section style="padding: 48px 0 48px 20px; display: flex; flex-direction: column; gap: 20px">
@@ -238,7 +238,7 @@ export const mobile = `<div style="width: 100%; font-family: Raleway, system-ui,
       <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #63c6f3">SCD-RDC DATA · VERSION PILOTE</span>
       <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 300; font-size: 28px; line-height: 1.15">Qui finance quoi, où, <strong style="font-weight: 800">pour qui ?</strong></h2>
       <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px"><img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain"><figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : <a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © <a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>
-      <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px; text-align: center">Découvrir la plateforme →</a>
+      <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px; text-align: center">Découvrir la plateforme <span data-fleche="" aria-hidden="true">→</span></a>
     </div>
   </section>
 
