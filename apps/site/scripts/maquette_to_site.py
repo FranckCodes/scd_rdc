@@ -176,7 +176,7 @@ def body_of(path, suffix, module=''):
     # Case « Carte des 26 provinces » (bloc SCD-RDC DATA de l'accueil) : carte de la RDC (demande du 18/12/2026)
     s = re.sub(r'<div style="aspect-ratio: 4 / 3;[^"]*">Carte des 26 provinces</div>',
                '<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">'
-               '<img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" '
+               '<img src="/maquette/carte-rdc.svg" data-anime="/maquette/carte-rdc-anime.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" '
                'style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain">'
                '<figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : '
                '<a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © '
@@ -218,6 +218,40 @@ for key in [*PHOTO_BLOBS.values(), *{k for k, _ in SLOT_PHOTOS.values()}]:
     shutil.copyfile(PHOTOS_DIR / f'{key}.jpg', pub / f'{key}.jpg')
 shutil.copyfile(SITE / 'public' / 'brand' / 'logo-transparent.png', pub / 'logo.png')
 shutil.copyfile(PHOTOS_DIR.parent / 'carte' / 'carte-rdc.svg', pub / 'carte-rdc.svg')
+
+
+def carte_animee(svg):
+    """Animations, phase 4 : version animée de la carte (chargée par MaquetteReveal quand la carte arrive à l'écran).
+    Les 26 provinces s'allument l'une après l'autre en partant de Kinshasa ; puis un anneau jaune pulse trois fois
+    autour de Kinshasa et s'arrête. L'image finale est identique à la carte fixe."""
+    pts = lambda d: [tuple(map(float, xy.split(','))) for xy in re.findall(r'-?\d+\.?\d*,-?\d+\.?\d*', d)]
+    kx, ky = map(float, re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)"', svg).groups())
+    paths = list(re.finditer(r'<path d="([^"]+)"', svg))
+    def dist(m):
+        c = pts(m.group(1)); x = sum(p[0] for p in c) / len(c); y = sum(p[1] for p in c) / len(c)
+        return (x - kx) ** 2 + (y - ky) ** 2
+    ordre = {m.start(): i for i, m in enumerate(sorted(paths, key=dist))}
+    out, last = [], 0
+    for m in paths:
+        out.append(svg[last:m.start()])
+        out.append(f'<path style="animation-delay:{ordre[m.start()] * 75}ms" d="{m.group(1)}"')
+        last = m.end()
+    svg = ''.join(out) + svg[last:]
+    fin = len(paths) * 75 + 500
+    style = ('<style>'
+             'path{animation:allume 700ms ease-out both}'
+             '@keyframes allume{from{fill-opacity:.12;stroke-opacity:.15}55%{fill-opacity:1;stroke-opacity:1;stroke-width:3}to{fill-opacity:1;stroke-opacity:1}}'
+             f'circle,text{{animation:apparait 500ms {fin - 300}ms ease-out both}}'
+             '@keyframes apparait{from{opacity:0}to{opacity:1}}'
+             f'.pouls{{transform-box:fill-box;transform-origin:center;animation:pouls 1600ms {fin}ms ease-out 3 both}}'
+             '@keyframes pouls{from{transform:scale(1);opacity:.9}to{transform:scale(5);opacity:0}}'
+             '@media (prefers-reduced-motion:reduce){*{animation:none!important}.pouls{display:none}}'
+             '</style>')
+    svg = svg.replace('<path', style + '<path', 1)
+    svg = svg.replace('<circle ', f'<circle class="pouls" cx="{kx}" cy="{ky}" r="7" fill="none" stroke="#e8cf34" stroke-width="3"/><circle ', 1)
+    return svg
+
+(pub / 'carte-rdc-anime.svg').write_text(carte_animee((PHOTOS_DIR.parent / 'carte' / 'carte-rdc.svg').read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
 shutil.copyfile(PHOTOS_DIR.parent / 'symbole' / 'symbole-empreinte.png', pub / 'symbole-empreinte.png')
 for key, _ in LOGOS:
     shutil.copyfile(LOGOS_DIR / f'{key}.png', pub / f'logo-{key}.png')

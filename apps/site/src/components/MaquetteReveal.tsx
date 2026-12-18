@@ -55,6 +55,17 @@ function markTargets(root: HTMLElement) {
   return [...new Set([...marked, ...root.querySelectorAll<HTMLElement>('[data-reveal]')])]
 }
 
+// Animations, phase 4 : une image qui a une version animée (data-anime, la carte de la RDC) la charge
+// au moment où elle apparaît, pour que l'animation se joue sous les yeux de la personne.
+function reveal(el: Element) {
+  el.setAttribute('data-revealed', '')
+  const imgs = el.matches('img[data-anime]') ? [el] : [...el.querySelectorAll('img[data-anime]')]
+  for (const img of imgs as HTMLImageElement[]) {
+    if (img.dataset.anime) img.src = img.dataset.anime
+    delete img.dataset.anime
+  }
+}
+
 export function MaquetteReveal() {
   const pathname = usePathname()
 
@@ -69,7 +80,7 @@ export function MaquetteReveal() {
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
-            e.target.setAttribute('data-revealed', '')
+            reveal(e.target)
             io.unobserve(e.target)
           }
         }
@@ -79,7 +90,7 @@ export function MaquetteReveal() {
     const vh = window.innerHeight
     for (const el of targets) {
       // Déjà à l'écran au chargement : on le laisse affiché
-      if (el.getBoundingClientRect().top < vh * 0.9) el.setAttribute('data-revealed', '')
+      if (el.getBoundingClientRect().top < vh * 0.9) reveal(el)
       else io.observe(el)
     }
     document.documentElement.classList.add('reveal-ready')
