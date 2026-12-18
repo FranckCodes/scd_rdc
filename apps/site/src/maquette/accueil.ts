@@ -136,7 +136,7 @@ export const desktop = `<div style="width: 100%; font-family: Raleway, system-ui
         <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #c9d4de">Le portefeuille de la coopération, province par province. Fiches sourcées, datées et validées.</p>
         <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; align-self: flex-start; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px 24px">Découvrir la plateforme →</a>
       </div>
-      <div style="aspect-ratio: 4 / 3; border: 1px dashed #44607a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #b0bfcc; font-family: Montserrat, sans-serif; font-weight: 600">Carte des 26 provinces</div>
+      <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px"><img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain"><figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : <a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © <a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>
     </div>
   </section>
 
@@ -237,7 +237,7 @@ export const mobile = `<div style="width: 100%; font-family: Raleway, system-ui,
     <div style="background: #0a1a2b; color: #ffffff; border-radius: 12px; padding: 28px 22px; display: flex; flex-direction: column; gap: 14px">
       <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #63c6f3">SCD-RDC DATA · VERSION PILOTE</span>
       <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 300; font-size: 28px; line-height: 1.15">Qui finance quoi, où, <strong style="font-weight: 800">pour qui ?</strong></h2>
-      <div style="aspect-ratio: 4 / 3; border: 1px dashed #44607a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #b0bfcc; font-weight: 600">Carte des 26 provinces</div>
+      <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px"><img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain"><figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : <a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © <a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>
       <a href="__DATA_URL__" style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; background: #00b5ea; color: #0a1a2b; text-decoration: none; border-radius: 999px; padding: 14px; text-align: center">Découvrir la plateforme →</a>
     </div>
   </section>

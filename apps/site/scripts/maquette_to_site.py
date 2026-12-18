@@ -166,6 +166,14 @@ def body_of(path, suffix, module=''):
                     f'style="display: block; max-width: 82%; max-height: 72%; width: auto; height: auto; object-fit: contain"></div>')
         s = re.sub(r'<div data-picture-slot="contain" style="([^"]*)">' + label + '</div>', logo, s)
     s = s.replace(' data-picture-slot="contain"', '').replace(' data-picture-slot=""', '')
+    # Case « Carte des 26 provinces » (bloc SCD-RDC DATA de l'accueil) : carte de la RDC (demande du 18/12/2026)
+    s = re.sub(r'<div style="aspect-ratio: 4 / 3;[^"]*">Carte des 26 provinces</div>',
+               '<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">'
+               '<img src="/maquette/carte-rdc.svg" alt="Carte des 26 provinces de la République démocratique du Congo, Kinshasa en jaune" '
+               'style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain">'
+               '<figcaption style="font-size: 12px; line-height: 1.4; color: #b0bfcc">Tracé des provinces : '
+               '<a href="https://www.geoboundaries.org/" style="color: #b0bfcc">geoBoundaries</a>, © '
+               '<a href="https://www.openstreetmap.org/copyright" style="color: #b0bfcc">contributeurs OpenStreetMap</a> (ODbL)</figcaption></figure>', s)
     s = fix_links(s)
     # Icônes d'illustration au-dessus du titre des cartes (demande du 18/12/2026)
     for titre, nom in icones.ICONES.get(module, {}).items():
@@ -199,6 +207,7 @@ pub.mkdir(parents=True)
 for key in [*PHOTO_BLOBS.values(), *{k for k, _ in SLOT_PHOTOS.values()}]:
     shutil.copyfile(PHOTOS_DIR / f'{key}.jpg', pub / f'{key}.jpg')
 shutil.copyfile(SITE / 'public' / 'brand' / 'logo-transparent.png', pub / 'logo.png')
+shutil.copyfile(PHOTOS_DIR.parent / 'carte' / 'carte-rdc.svg', pub / 'carte-rdc.svg')
 for key, _ in LOGOS:
     shutil.copyfile(LOGOS_DIR / f'{key}.png', pub / f'logo-{key}.png')
 
