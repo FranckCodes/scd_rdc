@@ -1,90 +1,71 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
+import Script from 'next/script'
 import React from 'react'
 
-import config from '@payload-config'
-import { Footer } from '@/components/Footer'
-import { Header } from '@/components/Header'
-import { dirFor, isLocale, locales } from '@/i18n/config'
-import { getDictionary } from '@/i18n/dictionaries'
+import { MaquetteMenu } from '@/components/MaquetteMenu'
+import { MaquetteReveal } from '@/components/MaquetteReveal'
+import { dataUrl } from '@/lib/data-url'
+import { menuPanel } from '@/maquette/menu'
 
-import { FONT_ARABIC_URL, FONT_BASE_URL, FONT_CHINESE_URL } from '@scd/ui/fonts'
-import '@scd/ui/tokens.css'
-import '@scd/ui/motion.css'
 import '../styles.css'
 
-// Les pages pré-générées sont reconstruites au plus toutes les 60 s :
-// un contenu publié dans l'administration apparaît sans redéploiement.
+// Nouveau site : copie exacte de la maquette « Site complet · A », en français seulement.
 export const revalidate = 60
 
 export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }))
+  return [{ locale: 'fr' }]
 }
+export const dynamicParams = false
 
 const BASE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/+$/, '')
+// Polices de la maquette
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700;800&family=Raleway:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap'
 
-// Métadonnées communes : adresse de base, versions linguistiques, aperçu de partage (réseaux sociaux).
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params
-  const description =
-    'Rendez-vous national de la coopération au développement en République Démocratique du Congo. Coopérer pour développer, rendre compte pour transformer.'
-  return {
-    metadataBase: new URL(BASE),
-    title: { default: 'SCD-RDC · Semaine de la Coopération au Développement', template: '%s · SCD-RDC' },
-    description,
-    openGraph: {
-      type: 'website',
-      siteName: 'SCD-RDC',
-      locale,
-      description,
-      images: [{ url: '/images/og-scd-rdc.png', width: 1200, height: 630, alt: 'SCD-RDC' }],
-    },
-    twitter: { card: 'summary_large_image', images: ['/images/og-scd-rdc.png'] },
-  }
+// Facteur de réduction de la version ordinateur (voir styles.css), recalculé quand la fenêtre change de taille
+const zoomScript = `(function(){var d=document.documentElement;function f(){var w=d.clientWidth;d.style.setProperty('--maquette-zoom',String(w>=900&&w<1440?w/1440:1))}f();addEventListener('resize',f);addEventListener('DOMContentLoaded',f);try{new ResizeObserver(f).observe(d)}catch(e){}})()`
+
+export const metadata: Metadata = {
+  metadataBase: new URL(BASE),
+  title: { default: 'SCD-RDC · Semaine de la Coopération au Développement', template: '%s · SCD-RDC' },
+  description:
+    'Rendez-vous national de la coopération au développement en République démocratique du Congo. Coopérer pour développer, rendre compte pour transformer.',
+  openGraph: {
+    type: 'website',
+    siteName: 'SCD-RDC',
+    locale: 'fr',
+    images: [{ url: '/images/og-scd-rdc.png', width: 1200, height: 630, alt: 'SCD-RDC' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/images/og-scd-rdc.png'] },
 }
 
-function fontsReadyScript(locale: string) {
-  const family = locale === 'ar' ? 'Noto Sans Arabic' : locale === 'zh' ? 'Noto Sans SC' : 'Montserrat'
-  return `(function(d){var e=d.documentElement,done=0;e.classList.add('js');function go(){if(!done){done=1;e.classList.add('fonts-ready')}}setTimeout(go,1200);try{d.fonts.load('400 1em "${family}"').then(go,go)}catch(x){go()}})(document)`
-}
-
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode
-  params: Promise<{ locale: string }>
-}) {
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  if (!isLocale(locale)) notFound()
-
-  const t = getDictionary(locale)
-  const payload = await getPayload({ config })
-  const event = await payload.findGlobal({ slug: 'event-info', locale })
+  if (locale !== 'fr') notFound()
 
   return (
-    // suppressHydrationWarning : le petit script ci-dessous ajoute des classes à <html> avant React
-    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
+    // suppressHydrationWarning : le script de réduction pose --maquette-zoom sur <html> avant React
+    <html lang="fr" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={FONT_BASE_URL} />
-        {locale === 'ar' && <link rel="stylesheet" href={FONT_ARABIC_URL} />}
-        {locale === 'zh' && <link rel="stylesheet" href={FONT_CHINESE_URL} />}
-        {/* Animation d'arrivée de l'accueil : elle attend la police des titres (au plus 1,2 s),
-            sinon les mots sauteraient de place au moment où la police arrive. Sans JavaScript : rien n'est masqué. */}
-        <script dangerouslySetInnerHTML={{ __html: fontsReadyScript(locale) }} />
+        <link rel="stylesheet" href={FONTS} />
       </head>
       <body>
-        <a className="skip-link" href="#contenu">
-          {t.ui.skip}
+        <Script id="maquette-zoom" strategy="beforeInteractive">
+          {zoomScript}
+        </Script>
+        <a className="skip-link skip-link--desktop" href="#contenu">
+          Aller au contenu
         </a>
-        <Header locale={locale} t={t} />
-        <main id="contenu">{children}</main>
-        <Footer locale={locale} t={t} email={event.contact?.email || 'info@scd-rdc.org'} social={event.social ?? []} />
-        {/* Mesure d'audience sans cookie (Vercel Web Analytics) : activée seulement si NEXT_PUBLIC_VERCEL_ANALYTICS=1
-            ET l'option activée dans le projet Vercel. */}
+        <a className="skip-link skip-link--mobile" href="#contenu-m">
+          Aller au contenu
+        </a>
+        <main>{children}</main>
+        <MaquetteReveal />
+        <MaquetteMenu panel={menuPanel.replaceAll('__DATA_URL__', dataUrl('fr'))} />
         {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === '1' && <Analytics />}
       </body>
     </html>
