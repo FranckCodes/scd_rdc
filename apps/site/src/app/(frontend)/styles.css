@@ -57,3 +57,37 @@ html { scroll-padding-top: 96px; }
   .reveal-ready [data-reveal="zoom"] { transform: scale(0.9); transition-duration: 900ms, 1200ms; }
   .reveal-ready [data-reveal][data-revealed] { opacity: 1; transform: none; }
 }
+
+/* Animations — phase 2 : bandeau de titre (première section de chaque page), une seule fois au chargement.
+   Chaque animation se termine exactement sur la maquette. Le logo n'est jamais modifié.
+   - photo de fond : léger zoom qui se pose lentement ;
+   - panneau bleu du titre : glisse vers le haut en apparaissant ;
+   - coin bleu : glisse depuis le bord, puis le motif jaune de la charte se dessine trait par trait. */
+@media (prefers-reduced-motion: no-preference) {
+  .maquette header + section > img:first-child {
+    animation: heros-photo 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  .maquette header + section > div:not([aria-hidden]) > div:first-child,
+  .maquette--mobile header + section > div:not([aria-hidden]) {
+    animation: heros-panneau 900ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .maquette header + section > div[aria-hidden] {
+    animation: heros-coin 800ms 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .maquette header + section > div[aria-hidden] pattern path {
+    stroke-dasharray: 380; stroke-dashoffset: 380;
+    animation: heros-trait 1600ms 900ms ease-out forwards;
+  }
+  .maquette header + section > div[aria-hidden] pattern path:nth-child(2) { animation-delay: 1050ms; }
+  .maquette header + section > div[aria-hidden] pattern path:nth-child(3) { animation-delay: 1200ms; }
+  .maquette header + section > div[aria-hidden] pattern path:nth-child(4) { animation-delay: 1350ms; }
+  .maquette header + section > div[aria-hidden] pattern path:nth-child(5) { animation-delay: 1500ms; }
+  .maquette header + section > div[aria-hidden] pattern circle {
+    animation: heros-point 500ms 2000ms ease-out both;
+  }
+}
+@keyframes heros-photo { from { transform: scale(1.08); } to { transform: none; } }
+@keyframes heros-panneau { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes heros-coin { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+@keyframes heros-trait { to { stroke-dashoffset: 0; } }
+@keyframes heros-point { from { opacity: 0; } to { opacity: 1; } }
