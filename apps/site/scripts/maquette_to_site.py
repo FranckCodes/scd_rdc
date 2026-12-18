@@ -168,7 +168,7 @@ def body_of(path, suffix, module=''):
     # Case « Symbole seul (fichier officiel) » d'À propos : l'empreinte extraite du logo officiel, sans modification
     def symbole(m):
         style = m.group(1).replace('background: #e3e8ec', 'background: #ffffff; border: 1px solid #e3e8ec')
-        return (f'<div style="{style}"><img src="/maquette/symbole-empreinte.png" '
+        return (f'<div style="{style}"><img data-reveal="zoom" src="/maquette/symbole-empreinte.png" '
                 f'alt="Symbole de la SCD-RDC : une empreinte digitale dessinant la carte de la RDC" '
                 f'style="display: block; width: 78%; height: auto"></div>')
     s = re.sub(r'<div data-picture-slot="contain" style="([^"]*)">Symbole seul \(fichier officiel\)</div>', symbole, s)

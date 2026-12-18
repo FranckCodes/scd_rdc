@@ -5,6 +5,7 @@ import Script from 'next/script'
 import React from 'react'
 
 import { MaquetteMenu } from '@/components/MaquetteMenu'
+import { MaquetteReveal } from '@/components/MaquetteReveal'
 import { dataUrl } from '@/lib/data-url'
 import { menuPanel } from '@/maquette/menu'
 
@@ -63,6 +64,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           Aller au contenu
         </a>
         <main>{children}</main>
+        <MaquetteReveal />
         <MaquetteMenu panel={menuPanel.replaceAll('__DATA_URL__', dataUrl('fr'))} />
         {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === '1' && <Analytics />}
       </body>
