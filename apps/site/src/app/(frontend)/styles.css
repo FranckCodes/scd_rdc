@@ -19,6 +19,11 @@ img { max-width: 100%; }
   .skip-link--mobile, .maquette-menu { display: none; }
 }
 
+/* Barre de navigation fixe en haut de l'écran pendant le défilement (demande du 18/12/2026) */
+.maquette > div > header { position: sticky; top: 0; z-index: 40; }
+/* Les liens vers une ancre ne se cachent pas sous la barre */
+html { scroll-padding-top: 96px; }
+
 /* Panneau du menu mobile (maquette A-Menu-mobile), sous l'en-tête */
 .maquette-menu { position: fixed; z-index: 50; inset-inline: 0; bottom: 0; overflow-y: auto; background: #0170bf; }
 .maquette-menu[hidden] { display: none; }
