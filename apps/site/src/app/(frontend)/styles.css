@@ -134,6 +134,17 @@ html { scroll-padding-top: 96px; }
   @starting-style { .maquette-menu:not([hidden]) { opacity: 0; transform: translateY(-16px); } }
 }
 
+/* Logos des organisateurs et partenaires : monochromes, en couleur au survol de leur case.
+   Le logo officiel de la SCD-RDC (/maquette/logo.png) n'est pas concerné.
+   Écrans tactiles : pas de survol possible, les logos restent en couleur. */
+@media (hover: hover) {
+  .maquette img[src^="/maquette/logo-"] { filter: grayscale(1); }
+  .maquette div:hover > img[src^="/maquette/logo-"] { filter: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .maquette img[src^="/maquette/logo-"] { transition: filter 300ms ease-out; }
+}
+
 /* Animations — phase 5 : transitions entre pages.
    Les liens du site chargent une nouvelle page : le navigateur fait un fondu enchaîné entre l'ancienne
    et la nouvelle, tandis que la barre de navigation reste immobile (elle a son propre nom de transition).
